@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c62828">
+<meta name="description" content="Dziennik budowy: wpisy dzienne, pogoda YR, pracownicy, sprzęt, materiały, zdjęcia i notatki głosowe.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Dziennik budowy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#121212;--ink:#ececec;--mut:#a8a8a8;--pan:#2b2b2b;--line:#3a3a3a;--card:#1e1e1e;
+--y:#d32f2f;--yi:#ffffff;--bar:#c62828;--tab:#6a1b17;--hd:#45120f;--hdt:#f6b9b1;--band:#2f2f2f;
+--acc:#ff8a80;--ok:#66bb6a;--field:#181818;--warn:#ffcc80}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:"Roboto Condensed",Roboto,sans-serif;font-weight:700;line-height:1.15;margin:0}
+h1{font-size:clamp(22px,3.4vw,30px)}h2{font-size:26px}h3{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:transparent;font-weight:500}
+button.pri{background:var(--y);color:#fff;border-color:var(--y)}button.pri:hover,button.y:hover{background:#e53935}
+button.y{background:var(--y);color:#fff;border-color:var(--y)}
+button.ghost{border-color:transparent;background:var(--pan)}
+button.del{border-color:transparent;color:var(--acc);background:transparent;padding:0 10px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);width:100%}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--bar);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;padding-block:14px 12px}
+header label{color:#fff;opacity:.85;font-weight:500}
+header select{background:#8e1c1c;color:#fff;border-color:rgba(255,255,255,.35);min-width:240px;font-weight:500}
+header button{border-color:rgba(255,255,255,.6);color:#fff}header button:hover{background:rgba(255,255,255,.12)}
+.brand small{display:block;font-weight:400;font-size:14px;margin-top:2px;opacity:.9}
+.hctl{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.stats{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid rgba(255,255,255,.3)}
+.stats div{padding:10px 14px 4px;border-inline-start:1px solid rgba(255,255,255,.3)}
+.stats div:first-child{border-inline-start:0;padding-inline-start:0}
+.stats b{display:block;font:700 26px/1.1 "Roboto Condensed",sans-serif}
+.stats span{font-size:13px;opacity:.9}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){border-inline-start:0;padding-inline-start:0}.stats div{border-top:1px solid rgba(255,255,255,.3)}.stats div:nth-child(-n+2){border-top:0}}
+.remind{background:#2a2a2a;color:var(--ink);border-bottom:1px solid var(--line)}
+.remind .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:10px}
+.remind b{color:var(--acc)}
+nav.tabs{position:sticky;top:0;background:var(--tab);z-index:5;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{flex:none;padding:14px 16px 11px;text-decoration:none;color:rgba(255,255,255,.72);font-weight:500;text-transform:uppercase;letter-spacing:.04em;font-size:14px;border-bottom:3px solid transparent}nav.tabs a:hover{color:#fff}
+nav.tabs a[aria-current=page]{color:#fff;border-color:#fff}
+main{padding-block:22px 110px}
+.cols{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:12px}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px}
+.strip i{display:block;aspect-ratio:1;border-radius:3px;background:var(--pan);border:1px solid var(--line)}
+.strip i.f{background:var(--y);border-color:var(--y)}
+.strip i.t{outline:2px solid var(--acc)}
+.small{font-size:14px;color:var(--mut)}
+.list{display:grid;gap:8px}
+.item{display:block;text-align:start;padding:0;border:0;border-radius:6px;overflow:hidden;background:var(--card);min-height:auto;font-weight:400;width:100%;box-shadow:0 1px 3px rgba(0,0,0,.5)}.item:hover{background:#252525}
+.ihd{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--band);font-weight:500}.ihd small{color:var(--mut);font-size:14px;font-weight:400}.ibd{display:block;padding:10px 12px 12px}
+.item.sel{box-shadow:inset 5px 0 0 var(--y),0 1px 3px rgba(0,0,0,.5)}.item.sel .ihd{background:var(--hd);color:var(--hdt)}
+.item p{margin:2px 0 0;font-size:14px;color:var(--mut);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.item strong{font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:500;padding:1px 8px;border-radius:99px;background:var(--pan);margin-inline-end:4px}
+.tag.ok{background:#1f4d22;color:#a5d6a7}
+.tag.dr{background:#4d3a12;color:var(--warn)}
+.card{border:0;border-radius:6px;padding:18px 20px 20px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.5);overflow:hidden}
+.card>h3:first-child,.card>.bar:first-child{margin:-18px -20px 16px;padding:12px 20px;background:var(--hd);color:var(--hdt);min-height:52px}.card>.bar:first-child h3{color:var(--hdt)}.card>.bar:first-child button.ghost{background:rgba(255,255,255,.1);color:#fff}
+.sec{border-top:1.5px solid var(--line);padding-top:16px;margin-top:18px}
+.sec h3{margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;border:1.5px solid var(--line);font-weight:500}
+.chips button[aria-pressed=true]{background:var(--y);color:#fff;border-color:var(--y);font-weight:700}
+.rows{display:grid;gap:8px}
+.row{display:grid;gap:8px;align-items:end}
+.row.w{grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,.7fr) minmax(0,.7fr) 44px}
+.row.m{grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,.8fr) 44px}
+.row.t{grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr) 44px}
+@media(max-width:600px){.row.w,.row.m,.row.t{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px;border:1.5px solid var(--line);border-radius:10px}.row .full{grid-column:1/-1}}
+.row label{font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar.end{justify-content:flex-end}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.photos figure{margin:0;position:relative}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;background:var(--pan)}
+.photos figcaption{font-size:13px;color:var(--mut)}
+.photos .x{position:absolute;top:4px;right:4px;min-height:32px;padding:0 10px;background:var(--bg);border:0}
+.view dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0}
+.view dt{color:var(--mut);font-weight:600;font-size:14px}.view dd{margin:0}
+.view .txt{white-space:pre-wrap;margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+table.wx td,table.wx th{white-space:nowrap}table.wx tbody th{color:var(--mut);font-size:14px}
+.geo{margin-top:6px}.geohit{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 10px;border-radius:6px;background:var(--pan);border-inline-start:5px solid var(--y)}
+.pernav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-radius:10px;background:var(--pan);text-align:center}.pernav button{min-width:44px;padding:0;font-size:22px;background:var(--card)}
+.pgrid,.rgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}.rgrid{align-items:start}
+.pcard{border:0;border-radius:6px;overflow:hidden;display:grid;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.5)}.pcard .bar button.ghost{background:var(--pan)}.pcard .bar{padding:0 14px 14px}
+.popen{all:unset;cursor:pointer;display:grid;gap:4px;padding:0 0 12px}.popen:focus-visible{outline:3px solid var(--acc)}
+.popen h3{background:var(--hd);color:var(--hdt);padding:14px;margin-bottom:8px}.popen:hover h3{background:#5a1813}.popen>div{padding:0 14px}
+.pmeta{margin-top:6px}.rlist{list-style:none;margin:10px 0 0;padding:0;display:grid}.rlist li{border-top:1px solid var(--line)}
+.ritem{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;width:100%;padding:10px 4px;min-height:44px}.ritem:hover{background:var(--pan)}.ritem:focus-visible{outline:3px solid var(--acc)}
+.checks{display:grid;gap:2px;margin:6px 0 10px}.chk{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:500;color:var(--ink);font-size:15px;margin:0}.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--y)}
+.works{margin:0;padding-inline-start:20px}.works li{margin:2px 0}.row.wk{grid-template-columns:minmax(0,1fr) 44px}
+@media(max-width:600px){.row.wk{grid-template-columns:minmax(0,1fr) 44px;padding:0;border:0}}
+.chips.pick{margin-bottom:10px}
+.mic{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 22px;border-radius:28px;border:0;background:var(--y);color:#fff;font-size:17px;font-weight:500;box-shadow:0 2px 6px rgba(0,0,0,.45)}.mic svg{width:24px;height:24px;fill:currentColor}
+.mic.on{background:#fff;color:var(--y);animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(211,47,47,.35)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.vlive{margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--pan);min-height:44px;white-space:pre-wrap}.vlive i{color:var(--mut)}
+.vnotes{display:grid;gap:10px;margin-top:12px}.vnote{background:var(--pan);border-radius:6px;padding:10px 12px}.vnote textarea{min-height:72px;margin:6px 0}.vnote .bar{gap:6px}
+.vview{list-style:none;margin:0;padding:0;display:grid;gap:8px}.vview li{background:var(--pan);border-radius:6px;padding:8px 12px;white-space:pre-wrap}.vview b{color:var(--hdt);font-weight:500;margin-inline-end:8px}
+.mini{min-height:36px;padding:0 12px;font-size:14px}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:var(--pan);color:var(--ink);font-weight:600;text-decoration:none}.lnk:hover{background:var(--y);color:#fff}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.big{font:700 40px/1.05 "Roboto Condensed",sans-serif}
+.empty{padding:28px;text-align:center;border:1.5px dashed var(--line);border-radius:8px;color:var(--mut)}
+.hbar{height:10px;background:var(--y);border-radius:3px;margin-top:4px}
+.fab{position:fixed;right:max(20px,calc(50vw - 600px));bottom:24px;z-index:8;width:60px;height:60px;min-height:60px;padding:0;border:0;border-radius:16px;background:var(--y);color:#fff;font-size:34px;font-weight:400;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.55)}.fab:hover{background:#e53935}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#323232;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.5);padding:12px 18px;border-radius:10px;font-weight:600;z-index:20;max-width:90vw}
+dialog{border:0;border-radius:14px;padding:22px;max-width:520px;width:calc(100% - 32px);background:#242424;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.hidden{display:none!important}
+@media(max-width:860px){#addE{display:none}}@media(max-width:640px){#newProj{display:none}header .wrap{padding-block:10px 8px}.stats b{font-size:22px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media print{:root{color-scheme:light;--bg:#fff;--ink:#000;--mut:#444;--card:#fff;--pan:#eee;--line:#ccc;--hd:#eee;--hdt:#000}header{background:#fff;color:#000;box-shadow:none}header button,nav,.remind,.side,.bar,.fab{display:none!important}.cols{display:block}.card{box-shadow:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><h1>Dziennik budowy</h1><small id="sub">Wpisy dzienne, ludzie, sprzęt, materiały i zdjęcia</small></div>
+    <div class="hctl">
+      <button id="inst" class="hidden" type="button">Zainstaluj aplikację</button>
+      <div><label for="proj">Budowa</label><select id="proj"></select></div>
+      <button id="newProj" type="button">Nowa budowa</button>
+    </div>
+  </div>
+  <div class="wrap"><div class="stats" id="stats"></div></div>
+</header>
+<div class="remind hidden" id="remind"><div class="wrap"><span id="remindTxt"></span><button class="y" id="remindBtn" type="button">Dodaj wpis na dziś</button></div></div>
+<nav class="tabs" aria-label="Widoki"><div class="wrap">
+  <a href="#budowy" data-v="budowy">Budowy</a>
+  <a href="#wpisy" data-v="wpisy">Wpisy</a>
+  <a href="#pracownicy" data-v="pracownicy">Pracownicy</a>
+  <a href="#sprzet" data-v="sprzet">Sprzęt</a>
+  <a href="#materialy" data-v="materialy">Materiały</a>
+  <a href="#budowa" data-v="budowa">Dane budowy</a>
+  <a href="#zasoby" data-v="zasoby">Zespół i zasoby</a>
+</div></nav>
+<button type="button" class="fab hidden" id="fab" aria-label="Dodaj">+</button>
+<main class="wrap" id="main"><p class="small">Wczytywanie dziennika…</p></main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<datalist id="dlWorkers"></datalist><datalist id="dlRoles"></datalist><datalist id="dlMach"></datalist><datalist id="dlMat"></datalist><datalist id="dlUnits"><option>szt.</option><option>m</option><option>m²</option><option>m³</option><option>kg</option><option>t</option><option>l</option><option>worek</option><option>paleta</option><option>kpl.</option></datalist>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('pl-PL');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const DOW=['niedz.','pon.','wt.','śr.','czw.','pt.','sob.'];const DOWL=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+const MON=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+const MS=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+const longDate=s=>{const d=parse(s);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const WEATHER=['Słonecznie','Częściowe zachmurzenie','Pochmurno','Deszcz','Burza','Śnieg','Mgła','Silny wiatr','Mróz'];
+const PREC=['brak','słabe','umiarkowane','intensywne'];
+const LS='dziennikBudowy.v1';
+
+let db=null,mode='loading',canWrite=true;
+let S={projects:[],entries:[],weather:{},staff:[],fleet:[],stock:[]};
+const VIEWS=['budowy','wpisy','pracownicy','sprzet','materialy','budowa','zasoby'];
+const RES={staff:{t:'Pracownicy',one:'pracownika',f:[['n','Imię i nazwisko'],['r','Funkcja'],['ph','Telefon','tel'],['em','E-mail','email'],['rate','Stawka godzinowa (zł)','dec']]},fleet:{t:'Maszyny',one:'maszynę',f:[['n','Nazwa maszyny'],['reg','Nr rej. / ewid.'],['rate','Stawka za godzinę (zł)','dec']]},stock:{t:'Materiały',one:'materiał',f:[['n','Nazwa materiału'],['u','Jednostka'],['price','Cena za jednostkę (zł)','dec']]}};
+const SLOTS=['07','12','17','24'];
+let ui={view:'budowy',pid:null,sel:null,edit:null,q:'',per:'tydzien',off:0,pst:'aktywna',rq:''};
+let photoCache={};
+
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),3200)}
+
+/* ---------- storage ---------- */
+function clean(o){return JSON.parse(JSON.stringify(o))}
+async function put(col,id,obj){
+  if(mode==='db'){try{await db.doc(col+'/'+id).set(clean(obj))}catch(e){fail(e);throw e}}
+  else{saveLocal()}
+}
+async function del(col,id){if(mode==='db'){try{await db.doc(col+'/'+id).delete()}catch(e){fail(e)}}else saveLocal()}
+function fail(e){
+  if(e&&e.code==='invalid_argument'){canWrite=false;toast('Nie masz uprawnień do zapisu w tym dzienniku')}
+  else if(e&&e.code==='quota_exceeded')toast('Baza dziennika jest pełna – usuń stare zdjęcia');
+  else toast('Nie udało się zapisać – spróbuj ponownie')
+}
+function upsert(arr,o){const i=arr.findIndex(x=>x.id===o.id);if(i<0)arr.push(o);else arr[i]=o}
+
+/* ---------- derived ---------- */
+const proj=()=>S.projects.find(p=>p.id===ui.pid);
+const entriesOf=pid=>S.entries.filter(e=>e.projectId===pid).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
+const manH=e=>(e.workers||[]).reduce((s,w)=>s+num(w.c||1)*num(w.h),0);
+const people=e=>(e.workers||[]).reduce((s,w)=>s+num(w.c||1),0);
+const zl=n=>n.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
+const findRes=(k,id,n)=>S[k].find(x=>x.id===id)||S[k].find(x=>x.n&&x.n===n);
+const wRate=w=>num(w.rate)||num(findRes('staff',w.sid,w.n)?.rate);
+const mRate=m=>num(m.rate)||num(findRes('fleet',m.mid,m.n)?.rate);
+const tPrice=m=>num(m.price)||num(findRes('stock',m.tid,m.n)?.price);
+const costs=e=>({lab:(e.workers||[]).reduce((s,w)=>s+num(w.c||1)*num(w.h)*wRate(w),0),mach:(e.machines||[]).reduce((s,m)=>s+num(m.h)*mRate(m),0),mat:(e.materials||[]).reduce((s,m)=>s+num(m.q)*tPrice(m),0)});
+const workLines=e=>String(e.works||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const hoursBetween=(a,b)=>{const t=x=>{const [h,m]=String(x||'').split(':').map(Number);return h*60+(m||0)};const d=(t(b)-t(a))/60;return isFinite(d)&&d>0?Math.round(d*4)/4:8};
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);const y=t.getUTCFullYear();return [Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7),y]}
+function period(){const n=new Date();
+  if(ui.per==='tydzien'){const dn=(n.getDay()+6)%7;const a=new Date(n.getFullYear(),n.getMonth(),n.getDate()-dn+7*ui.off);const b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);const [w,y]=isoWeek(a);return{a:ymd(a),b:ymd(b),label:w+'. tydzień '+y,sub:a.getDate()+' '+MS[a.getMonth()]+' – '+b.getDate()+' '+MS[b.getMonth()]}}
+  if(ui.per==='miesiac'){const a=new Date(n.getFullYear(),n.getMonth()+ui.off,1);const b=new Date(a.getFullYear(),a.getMonth()+1,0);const M=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];return{a:ymd(a),b:ymd(b),label:M[a.getMonth()]+' '+a.getFullYear(),sub:''}}
+  return{a:'',b:'',label:'Wszystkie wpisy',sub:''}}
+const wxDoc=(pid,date)=>S.weather[pid+'_'+date];
+const hoursOf=e=>{const live=wxDoc(e.projectId,e.date)?.slots||{};const own=e.weather?.hours||{};const o={};SLOTS.forEach(k=>{if(live[k]||own[k])o[k]=live[k]||own[k]});return o};
+const nv=v=>v===undefined||v===null||v===''?'–':fmt(num(v));
+function hoursTable(h,note){
+  const has=SLOTS.some(k=>h[k]);
+  if(!has)return '<p class="small">'+(note||'Brak odczytów z YR dla tego dnia.')+'</p>';
+  return '<div class="scroll"><table class="wx"><thead><tr><th>Godz.</th>'+SLOTS.map(k=>'<th class="n">'+(k==='24'?'24:00':k+':00')+'</th>').join('')+'</tr></thead><tbody>'+
+  [['Temperatura',x=>nv(x.temp)+' °C'],['Opis',x=>esc(x.desc||'–')],['Opady',x=>nv(x.prec)+' mm/h'],['Wiatr',x=>nv(x.wind)+' m/s '+esc(x.windDir||'')],['Wilgotność',x=>nv(x.hum)+' %'],['Zachmurzenie',x=>nv(x.cloud)+' %'],['Ciśnienie',x=>nv(x.press)+' hPa'],['Źródło',x=>esc((x.src||'YR')+(x.kind==='prognoza'?' (prognoza)':''))]]
+   .map(([l,f])=>'<tr><th>'+l+'</th>'+SLOTS.map(k=>'<td class="n">'+(h[k]?f(h[k]):'<span class="small">'+(k==='24'?'o północy':'o '+k+':00')+'</span>')+'</td>').join('')+'</tr>').join('')+
+  '</tbody></table></div><div class="note">YR (met.no) – odczyt przy otwartej aplikacji; godziny, w których aplikacja była zamknięta, uzupełnia Open-Meteo'+(note?'. '+note:'')+'</div>';
+}
+
+function fillDatalists(){
+  const es=S.entries;const set=f=>[...new Set(es.flatMap(f).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl'));
+  const opt=a=>a.map(v=>'<option value="'+esc(v)+'">').join('');
+  $('#dlWorkers').innerHTML=opt(set(e=>(e.workers||[]).map(w=>w.n)));
+  $('#dlRoles').innerHTML=opt(set(e=>(e.workers||[]).map(w=>w.r)));
+  $('#dlMach').innerHTML=opt(set(e=>(e.machines||[]).map(m=>m.n)));
+  $('#dlMat').innerHTML=opt(set(e=>(e.materials||[]).map(m=>m.n)));
+}
+
+/* ---------- header ---------- */
+function renderHeader(){
+  const sel=$('#proj');
+  if(!S.projects.length){sel.innerHTML='<option>Brak budów</option>';sel.disabled=true}
+  else{sel.disabled=false;sel.innerHTML=S.projects.slice().sort((a,b)=>a.name.localeCompare(b.name,'pl')).map(p=>'<option value="'+esc(p.id)+'"'+(p.id===ui.pid?' selected':'')+'>'+esc(p.name)+'</option>').join('')}
+  const p=proj();const es=p?entriesOf(p.id):[];
+  const glob=ui.view==='budowy'||ui.view==='zasoby';
+  $('#sub').textContent=p?[p.address,p.manager&&('kierownik: '+p.manager)].filter(Boolean).join(' · ')||'Wpisy dzienne, ludzie, sprzęt, materiały i zdjęcia':(mode==='db'?'Zapisywane online dla całego zespołu':'Dane zapisane w tym telefonie');
+  const st=[[es.length,'wpisów w dzienniku'],[fmt(es.reduce((s,e)=>s+manH(e),0)),'roboczogodzin'],[fmt(es.reduce((s,e)=>s+(e.machines||[]).reduce((a,m)=>a+num(m.h),0),0)),'godzin pracy sprzętu'],[es.reduce((s,e)=>s+(e.photoCount||0),0),'zdjęć']];
+  if(glob){const m=today().slice(0,7);const em=S.entries.filter(e=>e.date.startsWith(m));st.splice(0,4,[S.projects.filter(x=>(x.status||'aktywna')==='aktywna').length,'aktywnych budów'],[S.entries.length,'wpisów łącznie'],[fmt(em.reduce((s,e)=>s+manH(e),0)),'roboczogodzin w tym miesiącu'],[S.staff.length,'osób w zespole']);$('#sub').textContent='Wszystkie budowy firmy'}
+  $('#stats').innerHTML=st.map(([b,s])=>'<div><b>'+esc(b)+'</b><span>'+s+'</span></div>').join('');
+  const has=es.some(e=>e.date===today());
+  const r=$('#remind');
+  if(p&&!has&&canWrite&&!glob&&(p.status||'aktywna')==='aktywna'){r.classList.remove('hidden');$('#remindTxt').innerHTML='<b>Brak wpisu na dziś</b> – '+esc(longDate(today()))+'. Uzupełnij dziennik przed końcem zmiany.'}else r.classList.add('hidden');
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===ui.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+
+/* ---------- main render ---------- */
+function render(){
+  renderHeader();fillDatalists();setFab();
+  const m=$('#main');
+  if(mode==='loading'){m.innerHTML='<p class="small">Wczytywanie dziennika…</p>';return}
+  if(ui.view==='zasoby'){renderRes();return}
+  if(ui.view==='budowy'){renderProjects();return}
+  if(!S.projects.length){m.innerHTML='<div class="empty"><h2>Załóż pierwszą budowę</h2><p>Podaj nazwę, adres i kierownika – potem dodawaj wpisy dzienne.</p><button class="pri" type="button" id="firstProj">Nowa budowa</button></div>';$('#firstProj').onclick=()=>projDialog();return}
+  if(!proj()){ui.view='budowy';renderProjects();return}
+  if(ui.view==='wpisy')renderEntries();
+  else if(ui.view==='budowa')renderProject();
+  else renderSummary(ui.view);
+}
+
+function renderEntries(){
+  setFab();
+  const es=entriesOf(ui.pid);
+  const q=ui.q.trim().toLowerCase();
+  const P=period();
+  const list=q?es.filter(e=>JSON.stringify([e.works,e.voice,e.issues,e.notes,e.inspections,e.workers,e.machines,e.materials,e.author]).toLowerCase().includes(q)):es.filter(e=>!P.a||(e.date>=P.a&&e.date<=P.b));
+  if(!ui.edit&&!es.find(e=>e.id===ui.sel))ui.sel=es[0]?.id||null;
+  const filled=new Set(es.map(e=>e.date));const days=[];const t=new Date();
+  for(let i=27;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i);days.push(ymd(d))}
+  $('#main').innerHTML='<div class="cols"><aside class="side">'+
+   (canWrite?'<button class="pri" type="button" id="addE">Nowy wpis dzienny</button>':'')+
+   '<div><label>Ostatnie 4 tygodnie</label><div class="strip">'+days.map(d=>'<i title="'+esc(longDate(d))+(filled.has(d)?' – wpis':' – brak wpisu')+'" class="'+(filled.has(d)?'f':'')+(d===today()?' t':'')+'"></i>').join('')+'</div><div class="small" style="margin-top:4px">Czerwone – dzień z wpisem</div></div>'+
+   '<div class="chips" role="tablist">'+[['tydzien','Tydzień'],['miesiac','Miesiąc'],['wszystko','Wszystko']].map(([k,l])=>'<button type="button" role="tab" data-per="'+k+'" aria-pressed="'+(ui.per===k)+'">'+l+'</button>').join('')+'</div>'+
+   (q?'':'<div class="pernav">'+(ui.per==='wszystko'?'':'<button type="button" class="ghost" id="pPrev" aria-label="Poprzedni okres">‹</button>')+'<div><b>'+esc(P.label)+'</b>'+(P.sub?'<div class="small">'+esc(P.sub)+'</div>':'')+'</div>'+(ui.per==='wszystko'?'':'<button type="button" class="ghost" id="pNext" aria-label="Następny okres">›</button>')+'</div>')+
+   '<div><label for="q">Szukaj we wszystkich wpisach</label><input id="q" type="search" placeholder="np. zbrojenie, Kowalski, beton" value="'+esc(ui.q)+'"></div>'+
+   '<div class="list" id="list">'+(list.length?list.map(itemHtml).join(''):'<p class="small">'+(q?'Nic nie znaleziono.':(es.length?'Brak wpisów w tym okresie.':'Brak wpisów – dodaj pierwszy.'))+'</p>')+'</div>'+
+   '</aside><section id="pane"></section></div>';
+  if(canWrite)$('#addE').onclick=()=>startEdit(null);
+  document.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{ui.per=b.dataset.per;ui.off=0;renderEntries()});
+  if($('#pPrev')){$('#pPrev').onclick=()=>{ui.off--;renderEntries()};$('#pNext').onclick=()=>{ui.off++;renderEntries()}}
+  $('#q').oninput=e=>{ui.q=e.target.value;const pos=e.target.selectionStart;renderEntries();const qi=$('#q');qi.focus();qi.setSelectionRange(pos,pos)};
+  document.querySelectorAll('.item').forEach(b=>b.onclick=()=>{ui.edit=null;ui.sel=b.dataset.id;renderEntries();if(innerWidth<860)$('#pane').scrollIntoView({behavior:'smooth'})});
+  renderPane();
+}
+function itemHtml(e){
+  const d=parse(e.date);
+  return '<button type="button" class="item'+(e.id===ui.sel&&!ui.edit?' sel':'')+'" data-id="'+esc(e.id)+'"><span class="ihd"><span>'+e.date.split('-').reverse().join('.')+' '+DOWL[d.getDay()]+'</span>'+(e.photoCount?'<small>'+e.photoCount+' zdj.</small>':'')+'</span><span class="ibd"><span><span class="tag '+(e.status==='zatwierdzony'?'ok':'dr')+'">'+(e.status==='zatwierdzony'?'Zatwierdzony':'Szkic')+'</span><span class="tag">'+fmt(people(e))+' os.</span>'+(e.weather?.cond?'<span class="tag">'+esc(e.weather.cond)+(e.weather.temp!==''&&e.weather.temp!=null?' '+esc(e.weather.temp)+'°C':'')+'</span>':'')+'</span><p>'+esc(workLines(e).join(' · ')||'Brak opisu robót')+'</p></span></button>';
+}
+
+function renderPane(){
+  const pane=$('#pane');if(!pane)return;
+  if(ui.edit){pane.innerHTML=editorHtml();bindEditor();return}
+  const e=S.entries.find(x=>x.id===ui.sel);
+  if(!e){pane.innerHTML='<div class="empty">Wybierz wpis z listy albo dodaj nowy.</div>';return}
+  const p=proj();const w=e.weather||{};
+  const tbl=(head,rows,cls)=>rows.length?'<table class="stack"><thead><tr>'+head.map(h=>'<th'+(h[1]?' class="n"':'')+'>'+h[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(head[i][1]?' class="n"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class="small">Brak.</p>';
+  const txt=(t,v)=>v?'<div class="sec"><h3>'+t+'</h3><p class="txt">'+esc(v)+'</p></div>':'';
+  pane.innerHTML='<article class="card view"><div class="bar" style="justify-content:space-between;align-items:flex-start"><div><span class="tag '+(e.status==='zatwierdzony'?'ok':'dr')+'">'+(e.status==='zatwierdzony'?'Zatwierdzony'+(e.signedBy?' – '+esc(e.signedBy):''):'Szkic')+'</span><h2 style="margin-top:8px">'+esc(DOW[parse(e.date).getDay()].replace('.',''))+', '+esc(longDate(e.date))+'</h2><div class="small">'+esc(p?.name||'')+(e.author?' · wpisał(a): '+esc(e.author):'')+(e.from||e.to?' · praca '+esc(e.from||'?')+'–'+esc(e.to||'?'):'')+'</div></div>'+
+   '<div class="bar">'+(canWrite?'<button type="button" id="edE">Edytuj</button><button type="button" class="ghost" id="cpE">Kopiuj na dziś</button>':'')+'<button type="button" class="ghost" id="txE">Kopiuj tekst</button></div></div>'+
+   '<div class="sec"><h3>Pogoda</h3>'+hoursTable(hoursOf(e),e.weather?.hours?'':'')+'<dl style="margin-top:12px"><dt>Warunki</dt><dd>'+esc(w.cond||'–')+'</dd><dt>Temperatura</dt><dd>'+(w.temp!==''&&w.temp!=null?esc(w.temp)+' °C':'–')+'</dd><dt>Opady</dt><dd>'+esc(w.prec||'–')+'</dd><dt>Wiatr</dt><dd>'+esc(w.wind||'–')+'</dd></dl></div>'+
+   (workLines(e).length?'<div class="sec"><h3>Lista prac</h3><ul class="works">'+workLines(e).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
+   (()=>{const c=costs(e);return c.lab+c.mach+c.mat>0?'<div class="sec"><h3>Koszty dnia <span class="big" style="font-size:28px">'+esc(zl(c.lab+c.mach+c.mat))+'</span></h3><div class="small">robocizna '+esc(zl(c.lab))+' · sprzęt '+esc(zl(c.mach))+' · materiały '+esc(zl(c.mat))+'</div></div>':''})()+
+   '<div class="sec"><h3>Pracownicy <span class="small">'+fmt(people(e))+' os. · '+fmt(manH(e))+' rbh</span></h3>'+tbl([['Pracownik / firma'],['Funkcja'],['Osób',1],['Godz.',1]],(e.workers||[]).map(x=>[x.n,x.r,x.c||1,x.h]))+'</div>'+
+   '<div class="sec"><h3>Sprzęt</h3>'+tbl([['Maszyna'],['Nr / operator'],['Godz.',1]],(e.machines||[]).map(x=>[x.n,x.id,x.h]))+'</div>'+
+   '<div class="sec"><h3>Materiały</h3>'+tbl([['Materiał'],['Ilość',1],['Jedn.'],['Dostawca / WZ']],(e.materials||[]).map(x=>[x.n,x.q,x.u,x.s]))+'</div>'+
+   txt('Odbiory i kontrole',e.inspections)+txt('Problemy i przestoje',e.issues)+txt('Uwagi i polecenia',e.notes)+
+   ((e.voice||[]).length?'<div class="sec"><h3>Notatki głosowe</h3><ul class="vview">'+e.voice.map(v=>'<li><b>'+esc(v.at||'')+'</b>'+esc(v.text)+'</li>').join('')+'</ul></div>':'')+
+   '<div class="sec"><h3>Zdjęcia</h3><div class="photos" id="ph"><p class="small">'+(e.photoCount?'Wczytywanie zdjęć…':'Brak zdjęć.')+'</p></div></div></article>';
+  if(canWrite){$('#edE').onclick=()=>startEdit(e);$('#cpE').onclick=()=>startEdit(e,true)}
+  $('#txE').onclick=async()=>{try{await navigator.clipboard.writeText(entryText(e));toast('Skopiowano wpis jako tekst')}catch(_){toast('Nie udało się skopiować')}};
+  if(e.photoCount)loadPhotos(e.id).then(ph=>{const box=$('#ph');if(!box||ui.sel!==e.id||ui.edit)return;box.innerHTML=ph.length?ph.map(x=>'<figure><img alt="'+esc(x.caption||'Zdjęcie z budowy')+'" src="'+esc(safeImg(x.data))+'">'+(x.caption?'<figcaption>'+esc(x.caption)+'</figcaption>':'')+'</figure>').join(''):'<p class="small">Brak zdjęć.</p>'});
+}
+const safeImg=s=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s||'')?s:'';
+async function loadPhotos(eid){
+  if(mode!=='db')return Object.values(photoCache).filter(p=>p.entryId===eid).sort((a,b)=>a.createdAt-b.createdAt);
+  try{const s=await db.collection('photos').where('entryId','==',eid).get();const a=s.docs.map(d=>({id:d.id,...d.data()}));a.forEach(p=>photoCache[p.id]=p);return a.sort((a,b)=>a.createdAt-b.createdAt)}catch(e){return Object.values(photoCache).filter(p=>p.entryId===eid)}
+}
+
+/* ---------- editor ---------- */
+function blankEntry(){const p=proj()||{};return{id:uid(),projectId:ui.pid,date:today(),author:localStorage.getItem?.(LS+'.author')||'',from:p.hFrom||'07:00',to:p.hTo||'15:00',weather:{cond:'',temp:'',prec:'brak',wind:''},works:'',workers:pool('staff').length?[]:[{n:'',r:'',c:1,h:hoursBetween(p.hFrom||'07:00',p.hTo||'15:00')}],machines:[],materials:[],inspections:'',issues:'',notes:'',voice:[],status:'szkic',signedBy:'',photoCount:0}}
+function startEdit(e,copyToday){
+  let d;
+  if(!e){d=blankEntry();const last=entriesOf(ui.pid)[0];if(last){d.workers=clean(last.workers||[]);d.machines=clean(last.machines||[]);d.from=last.from;d.to=last.to}d._new=true;d._photos=[]}
+  else if(copyToday){d=blankEntry();Object.assign(d,{workers:clean(e.workers||[]),machines:clean(e.machines||[]),from:e.from,to:e.to,works:e.works});d._new=true;d._photos=[]}
+  else{d=clean(e);d._photos=null}
+  try{if(!d.author)d.author=localStorage.getItem(LS+'.author')||''}catch(_){}
+  d._works=workLines(d);if(!d._works.length)d._works=[''];if(!Array.isArray(d.voice))d.voice=[];
+  ui.edit=d;ui.view='wpisy';if(location.hash!=='#wpisy')history.replaceState(null,'','#wpisy');
+  render();snap();
+  if(!d._new&&d.photoCount&&d._photos===null)loadPhotos(d.id).then(ph=>{if(ui.edit===d){d._photos=ph.map(p=>({...p}));drawPhotos()}});
+  if(innerWidth<860)$('#pane')?.scrollIntoView({behavior:'smooth'});
+}
+function rowsHtml(kind){
+  const d=ui.edit;const f=(k,i,lab,val,extra='')=>'<div class="'+(extra.includes('full')?'full':'')+'"><label for="'+kind+k+i+'">'+lab+'</label><input id="'+kind+k+i+'" data-k="'+kind+'" data-i="'+i+'" data-f="'+k+'" value="'+esc(val)+'" '+extra.replace('full','')+'></div>';
+  const rm=i=>'<button type="button" class="del" data-rm="'+kind+'" data-i="'+i+'" aria-label="Usuń wiersz">✕</button>';
+  if(kind==='workers')return d.workers.map((x,i)=>'<div class="row w">'+f('n',i,'Pracownik / firma',x.n,'full list="dlWorkers"')+f('r',i,'Funkcja',x.r,'list="dlRoles"')+f('c',i,'Osób',x.c,'inputmode="decimal"')+f('h',i,'Godz.',x.h,'inputmode="decimal"')+rm(i)+'</div>').join('');
+  if(kind==='machines')return d.machines.map((x,i)=>'<div class="row m">'+f('n',i,'Maszyna',x.n,'full list="dlMach"')+f('id',i,'Nr / operator',x.id)+f('h',i,'Godz.',x.h,'inputmode="decimal"')+rm(i)+'</div>').join('');
+  return d.materials.map((x,i)=>'<div class="row t">'+f('n',i,'Materiał',x.n,'full list="dlMat"')+f('q',i,'Ilość',x.q,'inputmode="decimal"')+f('u',i,'Jedn.',x.u,'list="dlUnits"')+f('s',i,'Dostawca / WZ',x.s)+rm(i)+'</div>').join('');
+}
+function pool(k){const p=proj()||{};const ids=p[k+'Ids']||[];const a=S[k].filter(x=>!ids.length||ids.includes(x.id));return a.sort((x,y)=>String(x.n).localeCompare(String(y.n),'pl'))}
+const PK={workers:['staff','sid'],machines:['fleet','mid'],materials:['stock','tid']};
+function pickHtml(kind){const [rk,f]=PK[kind];const a=pool(rk);const d=ui.edit;
+  if(!a.length)return '<p class="small">Dodaj '+(kind==='workers'?'pracowników':kind==='machines'?'maszyny':'materiały')+' w „Zespół i zasoby”, a tu wystarczy je zaznaczyć.</p>';
+  return '<div class="chips pick" id="pk-'+kind+'">'+a.map(x=>'<button type="button" data-pk="'+kind+'" data-id="'+esc(x.id)+'" aria-pressed="'+(d[kind].some(r=>r[f]===x.id))+'">'+esc(x.n)+'</button>').join('')+'</div>';}
+function worksHtml(){return ui.edit._works.map((x,i)=>'<div class="row wk"><input aria-label="Praca '+(i+1)+'" data-wk="'+i+'" value="'+esc(x)+'" placeholder="np. Korytowanie pod parking – 650 m²"><button type="button" class="del" data-wkrm="'+i+'" aria-label="Usuń pozycję">✕</button></div>').join('')}
+function editorHtml(){
+  const d=ui.edit,w=d.weather;
+  const ta=(id,lab,ph)=>'<div class="sec"><h3><label for="'+id+'" style="all:unset">'+lab+'</label></h3><textarea id="'+id+'" data-top="'+id+'" placeholder="'+ph+'">'+esc(d[id])+'</textarea></div>';
+  return '<form class="card" id="ef" novalidate><div class="bar" style="justify-content:space-between"><h2>'+(d._new?'Nowy wpis':'Edycja wpisu')+'</h2><span class="small">'+esc(proj()?.name||'')+'</span></div>'+
+  '<div class="grid" style="margin-top:14px"><div><label for="date">Data</label><input type="date" id="date" data-top="date" value="'+esc(d.date)+'" required></div><div><label for="from">Praca od</label><input type="time" id="from" data-top="from" value="'+esc(d.from)+'"></div><div><label for="to">do</label><input type="time" id="to" data-top="to" value="'+esc(d.to)+'"></div><div><label for="author">Wpisujący</label><input id="author" data-top="author" value="'+esc(d.author)+'" placeholder="imię i nazwisko"></div></div>'+
+  '<div class="sec" id="vsec">'+voiceHtml()+'</div>'+
+  '<div class="sec"><h3>Pogoda <button type="button" class="ghost" id="wxFill">Uzupełnij z YR</button></h3><div id="wxBox">'+hoursTable(hoursOf(d),coordNote())+'</div><div class="chips" id="wc" style="margin-top:12px">'+WEATHER.map(c=>'<button type="button" aria-pressed="'+(w.cond===c)+'" data-c="'+esc(c)+'">'+c+'</button>').join('')+'</div>'+
+  '<div class="grid" style="margin-top:10px"><div><label for="wtemp">Temperatura °C</label><input id="wtemp" inputmode="decimal" value="'+esc(w.temp)+'"></div><div><label for="wprec">Opady</label><select id="wprec">'+PREC.map(p=>'<option'+(w.prec===p?' selected':'')+'>'+p+'</option>').join('')+'</select></div><div><label for="wwind">Wiatr</label><input id="wwind" value="'+esc(w.wind)+'" placeholder="np. słaby, 5 m/s"></div></div></div>'+
+  '<div class="sec"><h3>Lista prac</h3><div class="rows" id="r-works">'+worksHtml()+'</div><div class="bar" style="margin-top:8px"><button type="button" class="ghost" id="wkAdd">Dodaj pozycję</button></div></div>'+
+  '<div class="sec"><h3>Pracownicy <span class="small" id="wsum"></span></h3>'+pickHtml('workers')+'<div class="rows" id="r-workers">'+rowsHtml('workers')+'</div><div class="bar" style="margin-top:8px"><button type="button" class="ghost" data-add="workers">Dodaj ręcznie</button></div></div>'+
+  '<div class="sec"><h3>Sprzęt</h3>'+pickHtml('machines')+'<div class="rows" id="r-machines">'+rowsHtml('machines')+'</div><div class="bar" style="margin-top:8px"><button type="button" class="ghost" data-add="machines">Dodaj ręcznie</button></div></div>'+
+  '<div class="sec"><h3>Materiały</h3>'+pickHtml('materials')+'<div class="rows" id="r-materials">'+rowsHtml('materials')+'</div><div class="bar" style="margin-top:8px"><button type="button" class="ghost" data-add="materials">Dodaj ręcznie</button></div></div>'+
+  ta('inspections','Odbiory i kontrole','Odbiory częściowe, wizyty inspektora nadzoru, badania…')+
+  ta('issues','Problemy i przestoje','Przestoje, braki materiału, kolizje, wypadki…')+
+  ta('notes','Uwagi i polecenia','Polecenia, ustalenia z inwestorem, uwagi…')+
+  '<div class="sec"><h3>Zdjęcia</h3><input type="file" id="pf" accept="image/*" multiple><div class="note">Zdjęcia są zmniejszane do ok. 1000 px przed zapisem.</div><div class="photos" id="pe" style="margin-top:10px"></div></div>'+
+  '<div class="sec"><h3>Status</h3><div class="grid"><div><label for="status">Status wpisu</label><select id="status" data-top="status"><option value="szkic"'+(d.status!=='zatwierdzony'?' selected':'')+'>Szkic</option><option value="zatwierdzony"'+(d.status==='zatwierdzony'?' selected':'')+'>Zatwierdzony</option></select></div><div><label for="signedBy">Zatwierdził (kierownik)</label><input id="signedBy" data-top="signedBy" value="'+esc(d.signedBy)+'"></div></div></div>'+
+  '<div class="bar end sec">'+(d._new?'':'<button type="button" class="del" id="dE" style="margin-inline-end:auto">Usuń wpis</button>')+'<button type="button" class="ghost" id="cE">Anuluj</button><button type="submit" class="pri" id="sE">Zapisz wpis</button></div></form>';
+}
+function coordNote(){const p=proj();return p&&p.lat&&p.lon?'':'Uzupełnij współrzędne w „Dane budowy”, aby pogoda pobierała się dla dokładnego miejsca.'}
+function fillWx(){const d=ui.edit,h=hoursOf(d);const main=h['12']||h['07']||h['17']||h['24'];if(!main){toast('Brak odczytów YR dla '+longDate(d.date));return}
+  const ts=SLOTS.filter(k=>h[k]).map(k=>num(h[k].temp));const pr=Math.max(...SLOTS.filter(k=>h[k]).map(k=>num(h[k].prec)));
+  d.weather.cond=main.desc||d.weather.cond;d.weather.temp=String(fmt(main.temp));
+  d.weather.prec=pr===0?'brak':pr<0.5?'słabe':pr<4?'umiarkowane':'intensywne';
+  d.weather.wind=fmt(Math.max(...SLOTS.filter(k=>h[k]).map(k=>num(h[k].wind))))+' m/s (maks.)';
+  $('#wtemp').value=d.weather.temp;$('#wprec').value=d.weather.prec;$('#wwind').value=d.weather.wind;
+  document.querySelectorAll('#wc button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===d.weather.cond));
+  toast('Wstawiono pogodę z YR (temp. '+fmt(Math.min(...ts))+'…'+fmt(Math.max(...ts))+' °C)');snap()}
+function wsum(){const e=$('#wsum');if(!e)return;const c=costs(ui.edit);e.textContent=fmt(people(ui.edit))+' os. · '+fmt(manH(ui.edit))+' rbh'+(c.lab>0?' · '+zl(c.lab):'')}
+function drawPhotos(){
+  const box=$('#pe');if(!box)return;const ph=ui.edit._photos;
+  if(ph===null){box.innerHTML='<p class="small">Wczytywanie zdjęć…</p>';return}
+  box.innerHTML=ph.map((p,i)=>'<figure><img alt="" src="'+esc(safeImg(p.data))+'"><button type="button" class="x" data-px="'+i+'" aria-label="Usuń zdjęcie">✕</button><input aria-label="Opis zdjęcia" data-pc="'+i+'" value="'+esc(p.caption||'')+'" placeholder="opis" style="margin-top:4px;min-height:36px;font-size:14px"></figure>').join('');
+}
+function bindEditor(){
+  const d=ui.edit,f=$('#ef');wsum();drawPhotos();
+  $('#wxFill').onclick=fillWx;
+  $('#date').addEventListener('change',()=>{$('#wxBox').innerHTML=hoursTable(hoursOf(d),coordNote())});
+  f.addEventListener('input',ev=>{const t=ev.target;
+    if(t.dataset.top){d[t.dataset.top]=t.value;if(t.id==='author')try{localStorage.setItem(LS+'.author',t.value)}catch(_){}}
+    else if(t.dataset.k){d[t.dataset.k][+t.dataset.i][t.dataset.f]=t.value;wsum()}
+    else if(t.id==='wtemp')d.weather.temp=t.value;else if(t.id==='wwind')d.weather.wind=t.value;else if(t.id==='wprec')d.weather.prec=t.value;
+    else if(t.dataset.pc!=null)d._photos[+t.dataset.pc].caption=t.value;
+    else if(t.dataset.wk!=null)d._works[+t.dataset.wk]=t.value;
+    else if(t.dataset.vn!=null)d.voice[+t.dataset.vn].text=t.value;
+    ui.dirty=true;snap()});
+  f.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.c!=null){d.weather.cond=d.weather.cond===b.dataset.c?'':b.dataset.c;document.querySelectorAll('#wc button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===d.weather.cond));snap()}
+    else if(b.dataset.add){const k=b.dataset.add;d[k].push(k==='workers'?{n:'',r:'',c:1,h:8}:k==='machines'?{n:'',id:'',h:''}:{n:'',q:'',u:'',s:''});$('#r-'+k).innerHTML=rowsHtml(k);const ins=$('#r-'+k).querySelectorAll('input');ins[ins.length-(k==='workers'?4:k==='machines'?3:4)]?.focus();snap()}
+    else if(b.dataset.rm){const k=b.dataset.rm;d[k].splice(+b.dataset.i,1);$('#r-'+k).innerHTML=rowsHtml(k);const pk=$('#pk-'+k);if(pk)pk.outerHTML=pickHtml(k);wsum();snap()}
+    else if(b.dataset.px!=null){d._photos.splice(+b.dataset.px,1);drawPhotos()}
+    else if(b.id==='micB')micToggle();
+    else if(b.id==='vAdd'){d.voice.push({at:hhmm(),text:''});drawVoice();const a=document.querySelectorAll('[data-vn]');a[a.length-1]?.focus();snap()}
+    else if(b.dataset.vrm!=null){d.voice.splice(+b.dataset.vrm,1);drawVoice();snap()}
+    else if(b.dataset.vsp!=null)splitVoice(+b.dataset.vsp,b);
+    else if(b.id==='wkAdd'){d._works.push('');$('#r-works').innerHTML=worksHtml();const a=$('#r-works').querySelectorAll('input');a[a.length-1].focus();snap()}
+    else if(b.dataset.wkrm!=null){d._works.splice(+b.dataset.wkrm,1);if(!d._works.length)d._works=[''];$('#r-works').innerHTML=worksHtml();snap()}
+    else if(b.dataset.pk){const k=b.dataset.pk,[rk,f]=PK[k],x=S[rk].find(y=>y.id===b.dataset.id);if(!x)return;
+      const i=d[k].findIndex(r=>r[f]===x.id);
+      if(i>=0)d[k].splice(i,1);else{d[k]=d[k].filter(r=>r.n||r.r||r[f]);const h=hoursBetween(d.from,d.to);
+        d[k].push(k==='workers'?{n:x.n,r:x.r||'',c:1,h,sid:x.id,rate:x.rate||''}:k==='machines'?{n:x.n,id:x.reg||'',h,mid:x.id,rate:x.rate||''}:{n:x.n,q:'',u:x.u||'',s:'',tid:x.id,price:x.price||''})}
+      b.setAttribute('aria-pressed',i<0);$('#r-'+k).innerHTML=rowsHtml(k);wsum();snap()}
+  });
+  $('#pf').onchange=async ev=>{if(d._photos===null){toast('Poczekaj na wczytanie zdjęć');return}for(const file of ev.target.files){try{const data=await shrink(file);d._photos.push({id:uid(),data,caption:'',createdAt:Date.now()});drawPhotos()}catch(_){toast('Nie udało się wczytać: '+file.name)}}ev.target.value=''};
+  $('#cE').onclick=()=>{micStop();ui.edit=null;ui.dirty=false;snap();renderEntries()};
+  if($('#dE'))$('#dE').onclick=()=>askDelete(d);
+  f.onsubmit=ev=>{ev.preventDefault();saveEntry()};
+}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{let q=.72,max=1000,out='';for(let k=0;k<5;k++){const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<230000)break;max*=.8;q-=.08}URL.revokeObjectURL(u);res(out)};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
+let saving=false;
+async function saveEntry(){
+  if(saving)return;if(V.on){toast('Najpierw zakończ nagrywanie');return}const d=ui.edit;if(!d.date){toast('Podaj datę wpisu');return}
+  saving=true;$('#sE').textContent='Zapisywanie…';
+  const keep=d._photos;
+  const e=clean(d);e.works=(d._works||[]).map(x=>x.trim()).filter(Boolean).join('\n');delete e._new;delete e._photos;delete e._works;e.voice=(d.voice||[]).map(v=>({at:v.at,text:String(v.text||'').trim()})).filter(v=>v.text);
+  e.workers=e.workers.filter(x=>x.n||x.r);e.machines=e.machines.filter(x=>x.n);e.materials=e.materials.filter(x=>x.n);
+  {const h=hoursOf(e);if(Object.keys(h).length)e.weather.hours=h}
+  e.updatedAt=Date.now();if(!e.createdAt)e.createdAt=Date.now();
+  try{
+    if(keep!==null){
+      const old=Object.values(photoCache).filter(p=>p.entryId===e.id);
+      for(const o of old)if(!keep.find(k=>k.id===o.id)){await del('photos',o.id);delete photoCache[o.id]}
+      for(const p of keep){const rec={entryId:e.id,projectId:e.projectId,data:p.data,caption:p.caption||'',createdAt:p.createdAt||Date.now()};const prev=photoCache[p.id];if(!prev||prev.caption!==rec.caption||prev.data!==rec.data){photoCache[p.id]={id:p.id,...rec};if(mode==='db')await put('photos',p.id,rec)}}
+      e.photoCount=keep.length;
+    }
+    upsert(S.entries,e);
+    await put('entries',e.id,e);
+    ui.edit=null;ui.dirty=false;ui.sel=e.id;snap();render();toast('Wpis zapisany');
+  }catch(_){const b=$('#sE');if(b)b.textContent='Zapisz wpis'}
+  saving=false;
+}
+function askDelete(e){
+  dialog('<h2>Usunąć wpis?</h2><p>Wpis z dnia '+esc(longDate(e.date))+' i jego zdjęcia zostaną usunięte dla wszystkich.</p><div class="bar end"><button value="no" class="ghost">Anuluj</button><button value="yes" class="pri" style="background:var(--acc);border-color:var(--acc)">Usuń</button></div>',async v=>{
+    if(v!=='yes')return;
+    const ph=await loadPhotos(e.id);for(const p of ph){delete photoCache[p.id];await del('photos',p.id)}
+    S.entries=S.entries.filter(x=>x.id!==e.id);await del('entries',e.id);ui.edit=null;ui.sel=null;render();toast('Wpis usunięty')});
+}
+function dialog(html,cb){const dl=$('#dlg'),f=$('#dlgForm');f.innerHTML=html;dl.onclose=()=>cb(dl.returnValue);dl.returnValue='';dl.showModal()}
+
+/* ---------- notatki głosowe ---------- */
+const V={on:false,mode:null,cur:null,live:'',rec:null,dict:null,sample:null,fails:0,err:null};
+const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
+const splitLabel=()=>V.sample?'Rozdziel do wpisu (Claude)':'Przenieś do listy prac';
+function voiceHtml(){
+  const can=V.dict||(SR&&V.fails<9);const vs=ui.edit?.voice||[];
+  return '<h3>Notatki głosowe <span class="small">'+(vs.length?vs.length+' szt.':'')+'</span></h3>'+
+  (can?'<div class="bar"><button type="button" class="mic'+(V.on?' on':'')+'" id="micB" aria-pressed="'+V.on+'">'+MIC+(V.on?'Zakończ nagrywanie':'Nagraj notatkę')+'</button><button type="button" class="ghost" id="vAdd">Wpisz ręcznie</button></div>'+
+    (V.on?'<div class="vlive" aria-live="polite" id="vlive"></div>':'<div class="note">Mów normalnie: co zrobiono, ile osób, jaki sprzęt, problemy. Tekst pojawi się poniżej.</div>')
+   :'<div class="bar"><button type="button" class="mic" id="vAdd">'+MIC+'Nowa notatka głosowa</button></div><div class="note">W tym widoku strona nie ma dostępu do mikrofonu. Dotknij pola notatki i naciśnij <b>mikrofon na klawiaturze</b> (np. Gboard) – telefon zamieni mowę na tekst.</div>')+
+  '<div class="vnotes">'+vs.map((v,i)=>'<div class="vnote"><label for="vn'+i+'">Notatka z '+esc(v.at||'')+'</label><textarea id="vn'+i+'" data-vn="'+i+'" placeholder="Dyktuj lub pisz…">'+esc(v.text)+'</textarea><div class="bar"><button type="button" class="ghost mini" data-vsp="'+i+'">'+splitLabel()+'</button><button type="button" class="del mini" data-vrm="'+i+'" style="margin-inline-start:auto">Usuń</button></div></div>').join('')+'</div>';
+}
+function drawVoice(){const s=$('#vsec');if(s){s.innerHTML=voiceHtml();drawLive()}}
+function drawLive(){const l=$('#vlive');if(!l)return;l.textContent=V.cur?.text||'';const i=document.createElement('i');i.textContent=V.live?' '+V.live:(V.cur?.text?'':'Mów… (słucham)');l.append(i)}
+function addFinal(t){if(!V.cur||!ui.edit)return;t=String(t||'');V.cur.text=V.cur.text?V.cur.text+(/^\s/.test(t)?'':' ')+t:t.trim();V.live='';const ta=$('[data-vn="'+ui.edit.voice.indexOf(V.cur)+'"]');if(ta)ta.value=V.cur.text;drawLive();ui.dirty=true;snap()}
+function micEnded(reason){
+  V.on=false;V.live='';V.rec=null;
+  if(V.cur&&!V.cur.text.trim()&&ui.edit){const i=ui.edit.voice.indexOf(V.cur);if(i>=0)ui.edit.voice.splice(i,1)}
+  V.cur=null;
+  const msg={not_granted:'Brak zgody na mikrofon – użyj mikrofonu na klawiaturze',unavailable:'Dyktowanie niedostępne w tym widoku',rate_limited:'Mikrofon zajęty – spróbuj za chwilę',upstream_error:'Błąd rozpoznawania mowy – spróbuj ponownie','not-allowed':'Brak zgody na mikrofon – użyj mikrofonu na klawiaturze','service-not-allowed':'Rozpoznawanie mowy niedostępne – użyj mikrofonu na klawiaturze',network:'Brak połączenia z usługą rozpoznawania mowy','audio-capture':'Nie znaleziono mikrofonu'}[reason];
+  if(msg)toast(msg);
+  if(['unavailable','not-allowed','service-not-allowed','audio-capture'].includes(reason)){if(V.mode==='dict')V.dict=null;else V.fails=9}
+  drawVoice();
+}
+function micToggle(){
+  if(V.on){micStop();return}
+  const d=ui.edit;if(!d)return;
+  V.cur={at:hhmm(),text:''};d.voice.push(V.cur);V.live='';
+  if(V.dict){
+    V.mode='dict';const p=V.dict.start({language:'pl'});V.on=true;drawVoice();
+    p.catch(err=>{const c=err?.code||'upstream_error';if(c!=='stopped')micEnded(c)});
+  }else if(SR&&V.fails<9){
+    V.mode='sr';let r;try{r=new SR()}catch(_){micEnded('unavailable');return}
+    r.lang='pl-PL';r.continuous=true;r.interimResults=true;V.rec=r;V.err=null;
+    r.onresult=ev=>{let live='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)addFinal(x[0].transcript);else live+=x[0].transcript}V.live=live;drawLive()};
+    r.onerror=ev=>{if(ev.error!=='no-speech')V.err=ev.error};
+    r.onend=()=>{const e=V.err;V.err=null;if(V.on&&!e&&V.rec===r){try{r.start();return}catch(_){}}micEnded(e)};
+    try{r.start();V.on=true;drawVoice()}catch(_){micEnded('unavailable')}
+  }
+}
+async function micStop(){
+  if(!V.on)return;
+  if(V.mode==='dict'&&V.dict){V.on=false;drawVoice();try{await V.dict.stop()}catch(_){}if(V.cur)micEnded('stopped')}
+  else if(V.rec){const r=V.rec;V.on=false;try{r.stop()}catch(_){micEnded('stopped')}}
+}
+function voiceToWorks(t){return String(t).split(/(?<=[.!?;])\s+|\n+/).map(x=>x.replace(/[.;]+$/,'').trim()).filter(x=>x.length>2).map(x=>x[0].toUpperCase()+x.slice(1))}
+async function splitVoice(i,btn){
+  const d=ui.edit,v=d.voice[i];if(!v||!v.text.trim()){toast('Notatka jest pusta');return}
+  const addWorks=a=>{d._works=d._works.filter(x=>x.trim()).concat(a);if(!d._works.length)d._works=[''];$('#r-works').innerHTML=worksHtml()};
+  const addTxt=(k,t)=>{t=String(t||'').trim();if(!t)return;d[k]=d[k]?d[k].trim()+'\n'+t:t;const el=$('#'+k);if(el)el.value=d[k]};
+  const local=pre=>{const a=voiceToWorks(v.text);addWorks(a);ui.dirty=true;snap();toast(pre+'dodano '+a.length+' poz. do listy prac')};
+  if(!V.sample){local('');return}
+  btn.disabled=true;btn.textContent='Claude porządkuje…';
+  try{
+    const r=await V.sample.json('Jesteś asystentem kierownika budowy. Poniżej jest transkrypcja notatki głosowej z placu budowy (po polsku, może zawierać błędy rozpoznawania mowy). Rozdziel ją do pól dziennika budowy. Zwróć wyłącznie JSON w postaci {"works":["..."],"inspections":"","issues":"","notes":""}, gdzie works to krótkie pozycje wykonanych prac (każda osobno, z ilościami jeśli padły), inspections to odbiory, kontrole i wizyty inspektora, issues to problemy, przestoje, awarie i braki, notes to polecenia, ustalenia i inne uwagi. Puste pola zostaw jako pusty string lub pustą listę. Popraw oczywiste błędy rozpoznawania mowy, nie dopisuj faktów, których nie ma w notatce.\n\nTranskrypcja (między znacznikami):\n<<<\n'+v.text+'\n>>>',{modelTier:'quick'});
+    const w=Array.isArray(r?.works)?r.works.map(x=>String(x).trim()).filter(Boolean):[];
+    addWorks(w);addTxt('inspections',r?.inspections);addTxt('issues',r?.issues);addTxt('notes',r?.notes);ui.dirty=true;snap();
+    toast('Rozdzielono: '+w.length+' poz. prac'+(r?.inspections?', odbiory':'')+(r?.issues?', problemy':'')+(r?.notes?', uwagi':''));
+  }catch(err){
+    if(err?.code==='not_granted')V.sample=null;
+    local('Claude niedostępny – ');
+  }finally{if(btn.isConnected){btn.disabled=false;btn.textContent=splitLabel()}}
+}
+function entryText(e){
+  const p=S.projects.find(x=>x.id===e.projectId)||{};const w=e.weather||{};
+  const L=[`DZIENNIK BUDOWY – ${p.name||''}`,`Data: ${longDate(e.date)} (${e.from||''}–${e.to||''})`,`Wpisujący: ${e.author||''}`,`Pogoda: ${[w.cond,w.temp!==''&&w.temp!=null?w.temp+' °C':'',w.prec&&'opady: '+w.prec,w.wind&&'wiatr: '+w.wind].filter(Boolean).join(', ')}`,...(()=>{const h=hoursOf(e);return SLOTS.filter(k=>h[k]).map(k=>`  ${k}:00 – ${fmt(num(h[k].temp))} °C, ${h[k].desc||''}, opady ${fmt(num(h[k].prec))} mm/h, wiatr ${fmt(num(h[k].wind))} m/s ${h[k].windDir||''}`)})(),'',`LISTA PRAC:`,...(workLines(e).length?workLines(e).map(x=>'- '+x):['–']),'',`PRACOWNICY (${fmt(people(e))} os., ${fmt(manH(e))} rbh):`];
+  (e.workers||[]).forEach(x=>L.push(`- ${x.n} – ${x.r||''}, ${x.c||1} os. × ${x.h||0} h`));
+  L.push('','SPRZĘT:');(e.machines||[]).forEach(x=>L.push(`- ${x.n}${x.id?' ('+x.id+')':''} – ${x.h||0} h`));
+  L.push('','MATERIAŁY:');(e.materials||[]).forEach(x=>L.push(`- ${x.n}: ${x.q} ${x.u||''}${x.s?' – '+x.s:''}`));
+  [['ODBIORY I KONTROLE',e.inspections],['PROBLEMY I PRZESTOJE',e.issues],['UWAGI',e.notes]].forEach(([h,v])=>{if(v)L.push('',h+':',v)});
+  if((e.voice||[]).length){L.push('','NOTATKI GŁOSOWE:');e.voice.forEach(v=>L.push(`- ${v.at||''} ${v.text}`))}
+  {const c=costs(e);if(c.lab+c.mach+c.mat>0)L.push('',`KOSZTY DNIA: ${zl(c.lab+c.mach+c.mat)} (robocizna ${zl(c.lab)}, sprzęt ${zl(c.mach)}, materiały ${zl(c.mat)})`)}
+  L.push('',`Status: ${e.status==='zatwierdzony'?'zatwierdzony'+(e.signedBy?' – '+e.signedBy:''):'szkic'}`);
+  return L.join('\n');
+}
+
+/* ---------- summaries ---------- */
+function rangeFilter(es){return es.filter(e=>(!ui.from||e.date>=ui.from)&&(!ui.to||e.date<=ui.to))}
+function summaryData(kind,es){
+  const m=new Map();
+  for(const e of es){
+    if(kind==='pracownicy')for(const w of e.workers||[]){const k=(w.n||'–')+'|'+(w.r||'');const o=m.get(k)||{a:w.n||'–',b:w.r||'',days:new Set(),v:0,cost:0};o.days.add(e.date);const h=num(w.c||1)*num(w.h);o.v+=h;o.cost+=h*wRate(w);m.set(k,o)}
+    if(kind==='sprzet')for(const w of e.machines||[]){const k=w.n;const o=m.get(k)||{a:w.n,b:w.id||'',days:new Set(),v:0,cost:0};o.days.add(e.date);o.v+=num(w.h);o.cost+=num(w.h)*mRate(w);m.set(k,o)}
+    if(kind==='materialy')for(const w of e.materials||[]){const k=(w.n||'')+'|'+(w.u||'');const o=m.get(k)||{a:w.n,b:w.u||'',days:new Set(),v:0,cost:0,sup:new Set()};o.days.add(e.date);o.v+=num(w.q);o.cost+=num(w.q)*tPrice(w);if(w.s)o.sup.add(w.s);m.set(k,o)}
+  }
+  return [...m.values()].sort((x,y)=>y.v-x.v);
+}
+const SUM={pracownicy:{t:'Ewidencja pracowników',h:['Pracownik / firma','Funkcja','Dni','Roboczogodziny'],u:'rbh'},sprzet:{t:'Ewidencja sprzętu',h:['Maszyna','Nr / operator','Dni pracy','Godziny'],u:'h'},materialy:{t:'Ewidencja materiałów',h:['Materiał','Jednostka','Dni dostaw / zużycia','Ilość razem'],u:''}};
+function renderSummary(kind){
+  const es=rangeFilter(entriesOf(ui.pid));const rows=summaryData(kind,es);const cfg=SUM[kind];const max=Math.max(1,...rows.map(r=>r.v));
+  const total=rows.reduce((s,r)=>s+r.v,0);const tc=rows.reduce((s,r)=>s+r.cost,0);const hc=tc>0;
+  let byRole='';
+  if(kind==='pracownicy'){const r=new Map();es.forEach(e=>(e.workers||[]).forEach(w=>{const k=w.r||'bez funkcji';r.set(k,(r.get(k)||0)+num(w.c||1)*num(w.h))}));const a=[...r].sort((x,y)=>y[1]-x[1]);const mx=Math.max(1,...a.map(x=>x[1]));byRole='<div class="card"><h3>Roboczogodziny wg funkcji</h3>'+a.map(([k,v])=>'<div style="margin-top:10px"><div class="bar" style="justify-content:space-between"><span>'+esc(k)+'</span><b>'+fmt(v)+' rbh</b></div><div class="hbar" style="width:'+(v/mx*100)+'%"></div></div>').join('')+'</div>'}
+  $('#main').innerHTML='<div class="bar" style="justify-content:space-between;align-items:flex-end;margin-bottom:16px"><div><h2>'+cfg.t+'</h2><div class="small">'+es.length+' wpisów w wybranym okresie</div></div><div class="bar"><div><label for="from">Od</label><input type="date" id="from" value="'+esc(ui.from||'')+'"></div><div><label for="to">Do</label><input type="date" id="to" value="'+esc(ui.to||'')+'"></div></div></div>'+
+   '<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,320px)"><div class="card">'+(rows.length?'<table class="stack"><thead><tr>'+cfg.h.concat(hc?['Koszt']:[]).map((h,i)=>'<th'+(i>1?' class="n"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.a)+(r.sup&&r.sup.size?'<div class="small">'+esc([...r.sup].join(', '))+'</div>':'')+'<div class="hbar" style="width:'+(r.v/max*100)+'%"></div></td><td>'+esc(r.b)+'</td><td class="n">'+r.days.size+'</td><td class="n"><b>'+fmt(r.v)+'</b></td>'+(hc?'<td class="n">'+esc(r.cost>0?zl(r.cost):'–')+'</td>':'')+'</tr>').join('')+'</tbody></table>':'<p class="small">Brak danych w tym okresie.</p>')+'</div>'+
+   '<div class="side">'+(kind!=='materialy'||hc?'<div class="card">'+(kind!=='materialy'?'<div class="small">Razem</div><div class="big">'+fmt(total)+' '+cfg.u+'</div>':'')+(hc?'<div class="small" style="margin-top:8px">Koszt w okresie</div><div class="big">'+esc(zl(tc))+'</div>':'<p class="note">Wpisz stawki w „Zespół i zasoby”, aby liczyć koszty.</p>')+'</div>':'')+byRole+
+   '<div class="card"><h3>Raporty</h3><p class="small">Dla wybranego okresu i tej budowy.</p><div class="bar"><button type="button" class="ghost" id="dlR">Raport HTML (druk / PDF)</button><button type="button" class="ghost" id="dlC">Tabela CSV</button></div><div class="note" id="dlN"></div></div></div></div>';
+  $('#from').onchange=e=>{ui.from=e.target.value;renderSummary(kind)};$('#to').onchange=e=>{ui.to=e.target.value;renderSummary(kind)};
+  $('#dlR').onclick=()=>downloadReport();$('#dlC').onclick=()=>downloadCsv(kind,rows);
+}
+
+/* ---------- project ---------- */
+function renderProject(){
+  const p=proj();const es=entriesOf(p.id);
+  const F=[['name','Nazwa budowy'],['address','Adres / działka'],['investor','Inwestor'],['invPhone','Telefon inwestora','tel'],['invEmail','E-mail inwestora','email'],['manager','Kierownik budowy'],['manPhone','Telefon kierownika','tel'],['manEmail','E-mail kierownika','email'],['contractor','Wykonawca'],['inspector','Inspektor nadzoru'],['permit','Nr pozwolenia na budowę'],['diaryNo','Nr dziennika budowy'],['start','Data rozpoczęcia','date'],['hFrom','Godziny pracy od','time'],['hTo','Godziny pracy do','time'],['lat','Szerokość geogr.'],['lon','Długość geogr.']];
+  $('#main').innerHTML='<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,320px)"><form class="card" id="pf2"><h2>Dane budowy</h2><div class="grid" style="margin-top:14px">'+F.map(([k,l,t])=>'<div'+(k==='address'?' style="grid-column:1/-1"':'')+'><label for="p_'+k+'">'+l+'</label><input id="p_'+k+'" name="'+k+'" type="'+(t||'text')+'" value="'+esc(p[k]||'')+'"'+(canWrite?'':' readonly')+'></div>').join('')+'</div><p class="note">Pogoda z YR (met.no) zapisuje się automatycznie o 7:00, 12:00, 17:00 i 24:00. Współrzędne uzupełniają się same po wpisaniu adresu (dokładność: miejscowość lub kod pocztowy). Dokładny punkt wskażesz z mapy w karcie obok. Dane miejscowości: GeoNames (CC BY 4.0).</p>'+(canWrite?'<div class="bar end sec"><button type="button" class="del" id="pDel" style="margin-inline-end:auto">Usuń budowę</button><button type="button" class="ghost" id="pStat">'+((p.status||'aktywna')==='aktywna'?'Zakończ budowę':'Przywróć do aktywnych')+'</button><button class="pri" type="submit">Zapisz dane</button></div>':'')+'</form>'+
+  '<div class="side">'+assignCard(p)+locCard(p)+'<div class="card"><div class="small">Pierwszy wpis</div><div class="big">'+(es.length?esc(longDate(es[es.length-1].date)):'–')+'</div><div class="small" style="margin-top:10px">Ostatni wpis</div><div class="big">'+(es.length?esc(longDate(es[0].date)):'–')+'</div></div><div class="card"><h3>Cały dziennik</h3><p class="small">Pełny raport wszystkich wpisów tej budowy – otwórz plik i wydrukuj lub zapisz jako PDF.</p><button type="button" class="ghost" id="dlAll">Pobierz dziennik (HTML)</button></div></div></div>';
+  if(canWrite){$('#pf2').onsubmit=async ev=>{ev.preventDefault();const n=clean(p);F.forEach(([k])=>n[k]=$('#p_'+k).value.trim());{const gb=document.querySelector('#pf2 .geo');if(gb&&gb.dataset.src&&n.lat!==p.lat){n.geoSrc='adres';n.geoLabel=gb.dataset.label||''}else if(n.lat!==p.lat||n.lon!==p.lon)n.geoSrc='ręcznie'}if(!n.name){toast('Podaj nazwę budowy');return}upsert(S.projects,n);await put('projects',n.id,n).then(()=>toast('Zapisano dane budowy')).catch(()=>{});render()};
+  $('#pDel').onclick=()=>dialog('<h2>Usunąć budowę?</h2><p>Zostanie usunięta budowa „'+esc(p.name)+'” i wszystkie jej wpisy ('+es.length+').</p><div class="bar end"><button value="no" class="ghost">Anuluj</button><button value="yes" class="pri" style="background:var(--acc);border-color:var(--acc)">Usuń</button></div>',async v=>{if(v!=='yes')return;for(const e of es){const ph=await loadPhotos(e.id);for(const x of ph){delete photoCache[x.id];await del('photos',x.id)}await del('entries',e.id)}S.entries=S.entries.filter(e=>e.projectId!==p.id);S.projects=S.projects.filter(x=>x.id!==p.id);await del('projects',p.id);ui.pid=S.projects[0]?.id||null;ui.view='wpisy';render()})}
+  $('#dlAll').onclick=()=>{ui.from='';ui.to='';downloadReport()};
+  if(canWrite){$('#pStat').onclick=()=>setStatus(p,(p.status||'aktywna')==='aktywna'?'zakonczona':'aktywna');
+    document.querySelectorAll('[data-as]').forEach(c=>c.onchange=async()=>{const n=clean(proj());const k=c.dataset.as+'Ids';const set=new Set(n[k]||[]);if(c.checked)set.add(c.value);else set.delete(c.value);n[k]=[...set];upsert(S.projects,n);await put('projects',n.id,n).catch(()=>{})})}
+  if(canWrite){const box=document.createElement('div');box.className='geo';$('#p_address').after(box);
+    const auto=!p.lat||p.geoSrc==='adres';
+    geoBind($('#p_address'),box,c=>{if(c&&auto){$('#p_lat').value=c.lat.toFixed(5);$('#p_lon').value=c.lon.toFixed(5);box.dataset.src='adres';box.dataset.label=c.label}},false);}
+  if($('#locIn'))$('#locGo').onclick=async()=>{
+    const c=parseLoc($('#locIn').value);const msg=$('#locMsg');
+    if(!c){msg.textContent=/goo\.gl|maps\.app/.test($('#locIn').value)?'Krótki link nie zawiera współrzędnych. Otwórz go w przeglądarce i skopiuj pełny adres strony albo same współrzędne.':'Nie znalazłem współrzędnych. Wklej pełny link z mapy albo np. 52.2297, 21.0122.';return}
+    const n=clean(proj());n.lat=c[0].toFixed(5);n.lon=c[1].toFixed(5);n.geoSrc='mapa';n.geoLabel='';upsert(S.projects,n);
+    await put('projects',n.id,n).then(()=>toast('Zapisano lokalizację budowy')).catch(()=>{});render()};
+}
+async function setStatus(p,st){const n=clean(p);n.status=st;upsert(S.projects,n);await put('projects',n.id,n).then(()=>toast(st==='aktywna'?'Budowa przywrócona do aktywnych':'Budowa zakończona – znajdziesz ją w „Zakończone”')).catch(()=>{});render()}
+function assignCard(p){
+  const sec=(k,t)=>{const a=S[k].slice().sort((x,y)=>String(x.n).localeCompare(String(y.n),'pl'));const ids=p[k+'Ids']||[];
+    return '<details'+(ids.length?'':' open')+'><summary>'+t+' <span class="small">'+(ids.length?ids.length+' przypisanych':'wszyscy z listy')+'</span></summary>'+(a.length?'<div class="checks">'+a.map(x=>'<label class="chk"><input type="checkbox" data-as="'+k+'" value="'+esc(x.id)+'"'+(ids.includes(x.id)?' checked':'')+(canWrite?'':' disabled')+'> '+esc(x.n)+'</label>').join('')+'</div>':'<p class="small">Lista jest pusta – dodaj pozycje w <a href="#zasoby">Zespół i zasoby</a>.</p>')+'</details>'};
+  return '<div class="card"><h3>Przypisane do budowy</h3><p class="small">Zaznaczone pozycje pojawiają się do szybkiego wyboru we wpisie. Bez zaznaczeń widać całą listę firmy.</p>'+sec('staff','Pracownicy')+sec('fleet','Maszyny')+sec('stock','Materiały')+'</div>';
+}
+
+/* ---------- lista budów ---------- */
+function setFab(){const f=$('#fab');let a=null,l='';
+  if(canWrite&&mode!=='loading'){if(ui.view==='budowy'){a=()=>projDialog();l='Nowa budowa'}else if(ui.view==='wpisy'&&proj()&&!ui.edit){a=()=>startEdit(null);l='Nowy wpis dzienny'}}
+  f.classList.toggle('hidden',!a);f.onclick=a;f.setAttribute('aria-label',l||'Dodaj');f.title=l}
+function renderProjects(){
+  const st=ui.pst;const all=S.projects;const cnt=k=>all.filter(p=>(p.status||'aktywna')===k).length;
+  const list=all.filter(p=>(p.status||'aktywna')===st).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pl'));
+  $('#main').innerHTML='<div class="bar" style="justify-content:space-between;margin-bottom:16px"><div class="chips" role="tablist">'+[['aktywna','Aktywne'],['zakonczona','Zakończone']].map(([k,l])=>'<button type="button" role="tab" data-pst="'+k+'" aria-pressed="'+(st===k)+'">'+l+' ('+cnt(k)+')</button>').join('')+'</div>'+'</div>'+
+  (list.length?'<div class="pgrid">'+list.map(p=>{const es=entriesOf(p.id);const td=es.some(e=>e.date===today());const last=es[0];
+    return '<article class="pcard"><button type="button" class="popen" data-open="'+esc(p.id)+'"><h3>'+esc(p.name)+'</h3>'+(p.investor?'<div>'+esc(p.investor)+'</div>':'')+(p.address?'<div class="small">'+esc(p.address)+'</div>':'')+
+    '<div class="pmeta"><span class="tag">'+es.length+' wpisów</span>'+(last?'<span class="tag">ostatni: '+esc(last.date.split('-').reverse().join('.'))+'</span>':'')+(st==='aktywna'?(td?'<span class="tag ok">dziś uzupełniony</span>':'<span class="tag dr">brak wpisu na dziś</span>'):'')+'</div></button>'+
+    (canWrite?'<div class="bar"><button type="button" class="ghost" data-st="'+esc(p.id)+'">'+(st==='aktywna'?'Zakończ':'Przywróć')+'</button><button type="button" class="ghost" data-ed="'+esc(p.id)+'">Dane budowy</button></div>':'')+'</article>'}).join('')+'</div>'
+  :'<div class="empty">'+(st==='aktywna'?(all.length?'Brak aktywnych budów.':'<h2>Załóż pierwszą budowę</h2><p>Podaj nazwę i adres – współrzędne do pogody ustalą się same.</p>'):'Brak zakończonych budów.')+'</div>');
+  document.querySelectorAll('[data-pst]').forEach(b=>b.onclick=()=>{ui.pst=b.dataset.pst;renderProjects()});
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openProject(b.dataset.open,'wpisy'));
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>openProject(b.dataset.ed,'budowa'));
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const p=S.projects.find(x=>x.id===b.dataset.st);if(p)setStatus(p,(p.status||'aktywna')==='aktywna'?'zakonczona':'aktywna')});
+}
+function openProject(id,view){ui.pid=id;ui.sel=null;ui.edit=null;ui.off=0;try{localStorage.setItem(LS+'.pid',id)}catch(_){}ui.view=view;if(location.hash!=='#'+view)location.hash='#'+view;render();scrollTo(0,0)}
+
+/* ---------- zespół i zasoby ---------- */
+function renderRes(){
+  const q=gnorm(ui.rq);
+  const card=k=>{const c=RES[k];const a=S[k].filter(x=>!q||gnorm(Object.values(x).join(' ')).includes(q)).sort((x,y)=>String(x.n).localeCompare(String(y.n),'pl'));
+    const cols=c.f.filter(f=>f[0]!=='n');
+    return '<section class="card"><div class="bar" style="justify-content:space-between"><h3>'+c.t+' <span class="small">'+S[k].length+'</span></h3>'+(canWrite?'<button type="button" class="ghost" data-radd="'+k+'">Dodaj '+c.one+'</button>':'')+'</div>'+
+    (a.length?'<ul class="rlist">'+a.map(x=>'<li><button type="button" class="ritem" data-redit="'+k+'" data-id="'+esc(x.id)+'"'+(canWrite?'':' disabled')+'><b>'+esc(x.n)+'</b><span class="small">'+cols.map(f=>x[f[0]]?(f[2]==='dec'?esc(zl(num(x[f[0]])))+(k==='stock'?'/'+esc(x.u||'jedn.'):'/h'):esc(x[f[0]])):'').filter(Boolean).join(' · ')+'</span></button></li>').join('')+'</ul>':'<p class="small">'+(q?'Nic nie znaleziono.':'Lista jest pusta.')+'</p>')+'</section>'};
+  $('#main').innerHTML='<div class="bar" style="justify-content:space-between;align-items:flex-end;margin-bottom:16px"><div><h2>Zespół i zasoby</h2><div class="small">Wspólne listy dla wszystkich budów. We wpisie wystarczy je zaznaczyć, a koszty policzą się ze stawek.</div></div><div style="min-width:240px"><label for="rq">Szukaj</label><input id="rq" type="search" value="'+esc(ui.rq)+'"></div></div><div class="rgrid">'+card('staff')+card('fleet')+card('stock')+'</div>';
+  $('#rq').oninput=e=>{ui.rq=e.target.value;const pos=e.target.selectionStart;renderRes();const r=$('#rq');r.focus();r.setSelectionRange(pos,pos)};
+  document.querySelectorAll('[data-radd]').forEach(b=>b.onclick=()=>resDialog(b.dataset.radd,null));
+  document.querySelectorAll('[data-redit]').forEach(b=>b.onclick=()=>resDialog(b.dataset.redit,S[b.dataset.redit].find(x=>x.id===b.dataset.id)));
+  backupCard();
+}
+function resDialog(k,x){
+  const c=RES[k];const it=x?clean(x):{id:uid()};
+  dialog('<h2>'+(x?'Edytuj ':'Dodaj ')+c.one+'</h2><div class="grid" style="margin-top:12px">'+c.f.map(([f,l,t])=>'<div'+(f==='n'?' style="grid-column:1/-1"':'')+'><label for="rf_'+f+'">'+l+'</label><input id="rf_'+f+'" '+(t==='dec'?'inputmode="decimal"':t?'type="'+t+'"':'')+(f==='n'?' required':'')+(f==='u'?' list="dlUnits"':'')+(f==='r'?' list="dlRoles"':'')+' value="'+esc(it[f]||'')+'"></div>').join('')+'</div>'+
+    '<div class="bar end" style="margin-top:16px">'+(x?'<button value="del" class="del" formnovalidate style="margin-inline-end:auto">Usuń</button>':'')+'<button value="no" class="ghost" formnovalidate>Anuluj</button><button value="ok" class="pri">Zapisz</button></div>',async v=>{
+    if(v==='del'){S[k]=S[k].filter(y=>y.id!==it.id);await del(k,it.id);render();toast('Usunięto');return}
+    if(v!=='ok')return;c.f.forEach(([f,,t])=>{let val=$('#rf_'+f).value.trim();if(t==='dec')val=val.replace(',','.');it[f]=val});if(!it.n)return;
+    upsert(S[k],it);await put(k,it.id,it).then(()=>toast('Zapisano')).catch(()=>{});render()});
+}
+const mapUrls=(lat,lon,addr)=>lat&&lon?{osm:'https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=17/'+lat+'/'+lon,g:'https://www.google.com/maps/search/?api=1&query='+lat+','+lon}:{osm:'https://www.openstreetmap.org/search?query='+encodeURIComponent(addr||''),g:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(addr||'')};
+function locCard(p){
+  const ok=p.lat&&p.lon&&isFinite(+p.lat)&&isFinite(+p.lon);const u=mapUrls(ok?(+p.lat).toFixed(5):'',ok?(+p.lon).toFixed(5):'',p.address);
+  return '<div class="card"><h3>Lokalizacja budowy</h3>'+
+  (ok?'<div class="big" style="font-size:30px;margin-top:6px">'+esc((+p.lat).toFixed(5))+', '+esc((+p.lon).toFixed(5))+'</div><div class="small">'+(p.geoSrc==='adres'?'Ustalone z adresu'+(p.geoLabel?': '+esc(p.geoLabel):'')+'. Dokładny punkt możesz wskazać z mapy.':p.geoSrc==='mapa'?'Wskazane z mapy.':'')+' Pogoda z YR pobierana dla tego punktu.</div>':'<p class="small">Brak współrzędnych'+(p.address?' – pogoda użyje położenia ustalonego z adresu.':'. Podaj adres albo wskaż miejsce na mapie.')+'</p>')+
+  '<div class="bar" style="margin-top:10px"><a class="lnk" href="'+esc(u.osm)+'" target="_blank" rel="noopener">'+(ok?'Pokaż':'Znajdź')+' w OpenStreetMap</a><a class="lnk" href="'+esc(u.g)+'" target="_blank" rel="noopener">'+(ok?'Pokaż':'Znajdź')+' w Google Maps</a></div>'+
+  (canWrite?'<details style="margin-top:12px"'+(ok?'':' open')+'><summary>Wskaż miejsce z mapy</summary><ol class="small" style="padding-inline-start:18px;margin:8px 0"><li>Otwórz mapę przyciskiem powyżej i znajdź plac budowy.</li><li><b>Google Maps:</b> kliknij prawym przyciskiem (na telefonie przytrzymaj) i kliknij współrzędne, żeby je skopiować. <b>OpenStreetMap:</b> kliknij prawym przyciskiem „Pokaż adres” i skopiuj adres strony.</li><li>Wklej poniżej.</li></ol><label for="locIn">Link z mapy lub współrzędne</label><input id="locIn" placeholder="np. 52.2297, 21.0122 lub link"><div class="bar" style="margin-top:8px"><button type="button" class="pri" id="locGo">Ustaw lokalizację</button></div><div class="note" id="locMsg" role="status"></div></details>':'')+'</div>';
+}
+function parseLoc(t){
+  t=String(t||'').trim();try{t=decodeURIComponent(t)}catch(_){}
+  const N='(-?\\d{1,3}(?:\\.\\d+)?)';let m;
+  const pats=[new RegExp('!3d'+N+'!4d'+N),new RegExp('[?&](?:mlat)='+N+'&(?:amp;)?mlon='+N),new RegExp('#map=\\d+(?:\\.\\d+)?/'+N+'/'+N),new RegExp('@'+N+','+N),new RegExp('[?&](?:q|query|ll|center|destination)=(?:loc:)?'+N+',\\s*'+N),new RegExp('^'+N+'\\s*[,;]?\\s+'+N+'$'),new RegExp('^'+N+'\\s*[,;]\\s*'+N+'$')];
+  for(const r of pats){m=t.match(r);if(m)break}
+  let la,lo;
+  if(m){la=+m[1];lo=+m[2]}
+  else{const d=t.match(/(\d+)°\s*(\d+)['′]\s*([\d.,]+)["″]?\s*([NS])[\s,]+(\d+)°\s*(\d+)['′]\s*([\d.,]+)["″]?\s*([EW])/i);
+    if(!d)return null;const f=(a,b,c,h)=>(+a+ +b/60+ +String(c).replace(',','.')/3600)*(/[SW]/i.test(h)?-1:1);la=f(d[1],d[2],d[3],d[4]);lo=f(d[5],d[6],d[7],d[8])}
+  if(!isFinite(la)||!isFinite(lo)||Math.abs(la)>90||Math.abs(lo)>180||(la===0&&lo===0))return null;
+  return [la,lo];
+}
+function projDialog(){
+  let pick=null;
+  dialog('<h2>Nowa budowa</h2><div class="grid" style="margin-top:12px"><div style="grid-column:1/-1"><label for="np_name">Nazwa budowy</label><input id="np_name" required placeholder="np. Budynek mieszkalny ul. Lipowa 4"></div><div style="grid-column:1/-1"><label for="np_addr">Adres budowy</label><input id="np_addr" autocomplete="off" placeholder="np. ul. Lipowa 4, 05-500 Piaseczno"><div class="geo" id="np_geo"></div></div><div><label for="np_inv">Inwestor</label><input id="np_inv"></div><div><label for="np_man">Kierownik budowy</label><input id="np_man"></div></div><div class="bar end" style="margin-top:16px"><button value="no" class="ghost" formnovalidate>Anuluj</button><button value="ok" class="pri">Utwórz</button></div>',async v=>{
+    if(v!=='ok')return;const name=$('#np_name').value.trim();if(!name)return;
+    const p={id:uid(),name,address:$('#np_addr').value.trim(),investor:$('#np_inv').value.trim(),manager:$('#np_man').value.trim(),start:today(),hFrom:'07:00',hTo:'15:00',status:'aktywna',createdAt:Date.now()};
+    if(pick){p.lat=pick.lat.toFixed(5);p.lon=pick.lon.toFixed(5);p.geoSrc='adres';p.geoLabel=pick.label}
+    S.projects.push(p);ui.pid=p.id;ui.pst='aktywna';ui.view='budowa';location.hash='#budowa';render();await put('projects',p.id,p).catch(()=>{});
+    if(p.lat)toast('Lokalizacja ustalona: '+p.geoLabel);
+  });
+  geoBind($('#np_addr'),$('#np_geo'),c=>{pick=c});
+}
+
+/* ---------- geokodowanie offline (GeoNames) ---------- */
+let GEO=null,geoP=null;
+const gnorm=t=>String(t||'').toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 -]/g,' ').replace(/\s+/g,' ').trim();
+function loadGeo(){
+  if(geoP)return geoP;
+  geoP=fetch('geo-pl.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+    const ix=new Map();d.p.forEach((r,i)=>{const k=gnorm(r[0]);if(!ix.has(k))ix.set(k,[]);ix.get(k).push(i)});
+    GEO={...d,ix,wojN:d.woj.map(gnorm),powN:d.pow.map(x=>gnorm(x.replace(/^Powiat\s+/i,'')))};return GEO}).catch(()=>{geoP=null;return null});
+  return geoP;
+}
+function geocode(addr){
+  if(!GEO||!addr||addr.trim().length<3)return null;
+  const A=gnorm(addr);const res=[];
+  const z=addr.match(/\b(\d{2})\s*-\s*(\d{3})\b/);
+  let zc=null;if(z&&GEO.z[z[1]+z[2]]){const r=GEO.z[z[1]+z[2]];zc={lat:r[0],lon:r[1],label:z[1]+'-'+z[2]+' '+r[2],acc:'wg kodu pocztowego',name:gnorm(r[2])}}
+  const raw=addr.split(/[,;\n]+/);const low=raw.map(x=>/^\s*(gm|gmina|pow|powiat|woj|wojew[oó]dztwo)\b/i.test(x));
+  const parts=raw.map(x=>x.replace(/\b\d{2}\s*-\s*\d{3}\b/g,' ').replace(/\b(ul|al|os|pl|ulica|aleja|osiedle|plac)\b\.?\s+[^\d,]*?\d+[a-z]?(\s*\/\s*\d+\w*)?/gi,' ').replace(/\b(gm|gmina|pow|powiat|woj|wojew[oó]dztwo|dz|działka|nr|obr[eę]b)\b\.?/gi,' ')).map(gnorm);
+  const order=[...parts.keys()].reverse().sort((a,b)=>low[a]-low[b]);
+  let found=[];
+  for(const k of order){if(found.length)break;if(!parts[k])continue;
+    const w=parts[k].split(' ').filter(x=>!/^\d/.test(x));
+    for(let n=Math.min(4,w.length);n>=1&&!found.length;n--)for(let st=w.length-n;st>=0;st--){const key=w.slice(st,st+n).join(' ');if(key.length>2&&GEO.ix.has(key)){found=GEO.ix.get(key).slice();break}}
+  }
+  if(found.length){
+    let c=found.map(i=>GEO.p[i]);
+    const wf=c.filter(r=>A.includes(GEO.wojN[r[1]])||(r[2]>=0&&GEO.powN[r[2]]&&A.includes(GEO.powN[r[2]])));if(wf.length)c=wf;
+    c.sort((a,b)=>b[5]-a[5]);
+    const seen=new Set();c=c.filter(r=>{const k=r[1]+'|'+r[2];if(seen.has(k))return false;seen.add(k);return true});
+    c.forEach(r=>res.push({lat:r[3],lon:r[4],label:r[0]+' ('+(r[2]>=0&&GEO.powN[r[2]]!==gnorm(r[0])?GEO.pow[r[2]].replace(/^Powiat\s+/i,'pow. ')+', ':'')+GEO.woj[r[1]]+')',acc:'wg miejscowości',name:gnorm(r[0])}));
+  }
+  if(zc){
+    // kod pocztowy rozstrzyga, która z miejscowości o tej nazwie (najbliższa środkowi obszaru kodu)
+    const d=x=>Math.hypot(x.lat-zc.lat,(x.lon-zc.lon)*Math.cos(zc.lat*Math.PI/180))*111;
+    if(res.length){res.sort((a,b)=>d(a)-d(b));if(d(res[0])<30)res[0].acc='wg miejscowości i kodu pocztowego';else res.unshift({...zc,label:'kod '+zc.label.slice(0,6),acc:'wg kodu pocztowego'})}
+    else res.push({...zc,label:'kod '+zc.label.slice(0,6)+' (okolice: '+zc.label.slice(7)+')'});
+  }
+  return res.length?res.slice(0,12):[];
+}
+function geoBind(inp,box,onPick,startCb){
+  let t=0,cur=null;
+  const hit=x=>'<b>'+esc(x.label)+'</b><span class="small">'+esc(x.lat.toFixed(4))+', '+esc(x.lon.toFixed(4))+' · '+esc(x.acc)+'</span>';
+  const show=list=>{
+    if(list===null){box.textContent='';onPick(null);return}
+    if(!list.length){box.innerHTML='<span class="small">Nie rozpoznano miejscowości – dopisz nazwę miasta lub kod pocztowy.</span>';onPick(null);return}
+    cur=list;onPick(list[0]);
+    box.innerHTML='<div class="geohit">'+hit(list[0])+'</div>'+
+     (list.length>1?'<label for="'+inp.id+'_alt" class="small" style="margin-top:6px">Inna miejscowość o tej nazwie?</label><select id="'+inp.id+'_alt">'+list.map((x,i)=>'<option value="'+i+'">'+esc(x.label)+'</option>').join('')+'</select>':'');
+    const sel=box.querySelector('select');if(sel)sel.onchange=()=>{const x=cur[+sel.value];onPick(x);box.querySelector('.geohit').innerHTML=hit(x)};
+  };
+  const run=()=>{if(!GEO){box.innerHTML='<span class="small">Wczytywanie bazy miejscowości…</span>';loadGeo().then(g=>{if(g)run();else box.innerHTML='<span class="small">Baza miejscowości niedostępna – wskaż miejsce z mapy.</span>'});return}show(inp.value.trim().length<3?null:geocode(inp.value))};
+  inp.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(run,250)});
+  loadGeo();if(inp.value.trim()&&startCb!==false)run();
+}
+
+/* ---------- export ---------- */
+let dl=null;
+async function save(filename,data){
+  if(dl){try{await dl.save({filename,data});return}catch(e){if(e&&/cancel|declin|abort/i.test(e.code||e.message||''))return}}
+  blobSave(filename,data,/\.html$/.test(filename)?'text/html':/\.csv$/.test(filename)?'text/csv':'application/octet-stream');toast('Pobrano '+filename)
+}
+async function downloadReport(){
+  const p=proj();const es=rangeFilter(entriesOf(p.id)).slice().reverse();
+  const n=$('#dlN');if(n)n.textContent='Przygotowuję raport ze zdjęciami…';
+  const parts=[];
+  for(const e of es){const ph=e.photoCount?await loadPhotos(e.id):[];const w=e.weather||{};
+    const t=(h,rows)=>rows.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>':'<p>–</p>';
+    parts.push('<section><h2>'+esc(longDate(e.date))+' <small>'+esc(e.from||'')+'–'+esc(e.to||'')+' · '+(e.status==='zatwierdzony'?'zatwierdzony'+(e.signedBy?' – '+esc(e.signedBy):''):'szkic')+'</small></h2><p><b>Wpisujący:</b> '+esc(e.author||'–')+' · <b>Pogoda:</b> '+esc([w.cond,w.temp!==''&&w.temp!=null?w.temp+' °C':'',w.prec&&'opady '+w.prec,w.wind&&'wiatr '+w.wind].filter(Boolean).join(', ')||'–')+'</p>'+(()=>{const h=hoursOf(e);const k=SLOTS.filter(x=>h[x]);return k.length?'<h3>Pogoda – YR (met.no)</h3>'+t(['Godz.','Temp. °C','Opis','Opady mm/h','Wiatr m/s','Wilgotność %'],k.map(x=>[x+':00',fmt(num(h[x].temp)),h[x].desc||'',fmt(num(h[x].prec)),fmt(num(h[x].wind))+' '+(h[x].windDir||''),fmt(num(h[x].hum))])):''})()+'<h3>Lista prac</h3>'+(workLines(e).length?'<ul>'+workLines(e).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p>–</p>')+(()=>{const c=costs(e);return c.lab+c.mach+c.mat>0?'<p><b>Koszty dnia:</b> '+esc(zl(c.lab+c.mach+c.mat))+' (robocizna '+esc(zl(c.lab))+', sprzęt '+esc(zl(c.mach))+', materiały '+esc(zl(c.mat))+')</p>':''})()+'<h3>Pracownicy ('+fmt(people(e))+' os., '+fmt(manH(e))+' rbh)</h3>'+t(['Pracownik / firma','Funkcja','Osób','Godz.'],(e.workers||[]).map(x=>[x.n,x.r,x.c||1,x.h]))+'<h3>Sprzęt</h3>'+t(['Maszyna','Nr / operator','Godz.'],(e.machines||[]).map(x=>[x.n,x.id,x.h]))+'<h3>Materiały</h3>'+t(['Materiał','Ilość','Jedn.','Dostawca / WZ'],(e.materials||[]).map(x=>[x.n,x.q,x.u,x.s]))+
+    [['Odbiory i kontrole',e.inspections],['Problemy i przestoje',e.issues],['Uwagi i polecenia',e.notes]].filter(x=>x[1]).map(([h,v])=>'<h3>'+h+'</h3><p class="t">'+esc(v)+'</p>').join('')+
+    ((e.voice||[]).length?'<h3>Notatki głosowe</h3>'+e.voice.map(v=>'<p class="t"><b>'+esc(v.at||'')+'</b> '+esc(v.text)+'</p>').join(''):'')+
+    (ph.length?'<h3>Zdjęcia</h3><div class="ph">'+ph.map(x=>'<figure><img src="'+esc(safeImg(x.data))+'"><figcaption>'+esc(x.caption||'')+'</figcaption></figure>').join('')+'</div>':'')+'</section>')}
+  const head=[['Budowa',p.name],['Adres',p.address],['Inwestor',[p.investor,p.invPhone,p.invEmail].filter(Boolean).join(', ')],['Wykonawca',p.contractor],['Kierownik budowy',[p.manager,p.manPhone,p.manEmail].filter(Boolean).join(', ')],['Inspektor nadzoru',p.inspector],['Pozwolenie na budowę',p.permit],['Nr dziennika',p.diaryNo]].filter(x=>x[1]);
+  const html='<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>Dziennik budowy – '+esc(p.name)+'</title><style>body{font:14px/1.5 Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#111}h1{border-bottom:6px solid #ffc400;padding-bottom:6px}section{page-break-inside:avoid;border-top:2px solid #111;margin-top:28px;padding-top:8px}h2 small{font-weight:normal;font-size:14px;color:#555}h3{margin:14px 0 4px;font-size:15px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left}th{background:#f2f2f2}.t{white-space:pre-wrap;margin:0}.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ph img{width:100%}figure{margin:0}figcaption{font-size:12px;color:#555}dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 16px}dt{font-weight:bold}</style></head><body><h1>Dziennik budowy</h1><dl>'+head.map(([a,b])=>'<dt>'+a+'</dt><dd style="margin:0">'+esc(b)+'</dd>').join('')+'<dt>Okres</dt><dd style="margin:0">'+(es.length?esc(longDate(es[0].date))+' – '+esc(longDate(es[es.length-1].date)):'brak wpisów')+'</dd><dt>Liczba wpisów</dt><dd style="margin:0">'+es.length+'</dd></dl>'+parts.join('')+'</body></html>';
+  if(n)n.textContent='';
+  await save('dziennik-budowy-'+(p.name||'budowa').toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/gi,'-')+'.html',html);
+}
+function downloadCsv(kind,rows){
+  const cfg=SUM[kind];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const c2=x=>String(Math.round(x*100)/100).replace('.',',');
+  const csv='\ufeff'+[cfg.h.concat(['Koszt zł']).map(q).join(';'),...rows.map(r=>[r.a,r.b,r.days.size,c2(r.v),c2(r.cost||0)].map(q).join(';'))].join('\r\n');
+  save(kind+'-'+(proj()?.name||'budowa').replace(/\s+/g,'-')+'.csv',csv);
+}
+addEventListener('claude:export',e=>{const es=entriesOf(ui.pid);e.detail.setRows('#list',es.map(x=>({'Data':x.date,'Status':x.status,'Wpisujący':x.author||'','Pogoda':(x.weather?.cond||'')+' '+(x.weather?.temp??''),'Roboty':x.works||'','Pracownicy':(x.workers||[]).map(w=>w.n+' ('+w.r+') '+(w.c||1)+'×'+w.h+'h').join('; '),'Sprzęt':(x.machines||[]).map(m=>m.n+' '+m.h+'h').join('; '),'Materiały':(x.materials||[]).map(m=>m.n+' '+m.q+' '+m.u).join('; '),'Problemy':x.issues||'','Uwagi':x.notes||''})))});
+
+/* ---------- nav / boot ---------- */
+function route(){const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==ui.view){if(ui.edit&&h!=='wpisy'){ui.edit=null}ui.view=h;render()}}
+addEventListener('hashchange',route);
+$('#proj').onchange=e=>openProject(e.target.value,ui.view==='budowy'||ui.view==='zasoby'?'wpisy':ui.view);
+$('#newProj').onclick=()=>projDialog();
+$('#remindBtn').onclick=()=>startEdit(null);
+
+function snap(){const h=window.claude?.hot;if(h)h.snapshot(()=>({view:ui.view,pid:ui.pid,sel:ui.sel,edit:ui.edit?{...ui.edit,_photos:(ui.edit._photos||[]).length<4?ui.edit._photos:null}:null}))}
+function pickProject(){if(!S.projects.find(p=>p.id===ui.pid)){let s=null;try{s=localStorage.getItem(LS+'.pid')}catch(_){}ui.pid=S.projects.find(p=>p.id===s)?.id||S.projects.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0]?.id||null}}
+
+let restored=null;
+function start(d){
+  restored=d||{};if(restored.view)ui.view=restored.view;if(restored.pid)ui.pid=restored.pid;if(restored.sel)ui.sel=restored.sel;
+  const h=location.hash.slice(1);if(VIEWS.includes(h))ui.view=h;
+  connect();
+}
+async function connect(){
+  let timer=setTimeout(()=>{if(mode==='loading'){mode='local';loadLocal();pickProject();render();toast('Brak połączenia z bazą – zapis w tej przeglądarce')}},10000);
+  let c=null;try{c=await window.claude?.use?.('db')}catch(_){}
+  try{dl=await window.claude?.use?.('downloads')}catch(_){dl=null}
+  window.claude?.use?.('dictation').then(d=>{if(!d)return;V.dict=d;d.onPartial(({text})=>{if(V.on){V.live=text;drawLive()}});d.onFinal(({text})=>addFinal(text));d.onState(({state,reason})=>{if(state==='idle'&&V.mode==='dict'&&(V.on||V.cur))micEnded(reason)});drawVoice()},()=>{});
+  window.claude?.use?.('sample').then(x=>{if(x){V.sample=x;drawVoice()}},()=>{});
+  if(!c){clearTimeout(timer);if(mode==='loading'){mode='local';loadLocal();finishBoot()}return}
+  db=c;let got={p:false,e:false};
+  const ready=()=>{if(got.p&&got.e&&mode!=='db'){clearTimeout(timer);mode='db';finishBoot()}};
+  db.collection('projects').onSnapshot(s=>{S.projects=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)got.p=true;if(mode==='db')refresh();else ready()},e=>{clearTimeout(timer);if(mode==='loading'){mode='local';loadLocal();finishBoot()}});
+  db.collection('weather').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.projectId&&x.date)o[x.projectId+'_'+x.date]=x});S.weather=o;if(mode==='db'){if(ui.edit&&$('#wxBox'))$('#wxBox').innerHTML=hoursTable(hoursOf(ui.edit),coordNote());else if(!ui.edit)refresh()}},()=>{});
+  for(const k of ['staff','fleet','stock'])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));if(mode==='db'){if(ui.edit){for(const kk in PK){const pk=$('#pk-'+kk);if(pk)pk.outerHTML=pickHtml(kk)}}else refresh()}},()=>{});
+  db.collection('entries').onSnapshot(s=>{S.entries=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)got.e=true;if(mode==='db')refresh();else ready()},e=>{});
+}
+function finishBoot(){pickProject();if(restored?.edit&&restored.edit.projectId===ui.pid){ui.edit=restored.edit;if(ui.edit._photos==null&&ui.edit._new)ui.edit._photos=[]}render();if(ui.edit&&!ui.edit._new&&ui.edit._photos===null&&ui.edit.photoCount)loadPhotos(ui.edit.id).then(ph=>{if(ui.edit){ui.edit._photos=ph;drawPhotos()}})}
+function refresh(){pickProject();if(document.querySelector('dialog[open]'))return;if(ui.edit){renderHeader();fillDatalists();const l=$('#list');if(l&&ui.view==='wpisy'){/* keep editor intact */}return}const a=document.activeElement;const id=a&&a.id;render();if(id&&$('#'+id)&&id==='q'){const q=$('#q');q.focus()}}
+
+/* ===== PWA: zapis w telefonie (IndexedDB), pogoda YR, kopia danych, instalacja ===== */
+const IDB={db:null,bad:false,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('dziennik-budowy',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  get(k){return new Promise((res,rej)=>{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  set(k,v){return new Promise((res,rej)=>{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}};
+let saveQ=null;
+function stateObj(){return{projects:S.projects,entries:S.entries,photos:photoCache,staff:S.staff,fleet:S.fleet,stock:S.stock,weather:S.weather,savedAt:Date.now()}}
+function saveLocal(){
+  if(mode==='loading')return; // nigdy nie nadpisuj danych przed ich wczytaniem
+  if(IDB.bad||!IDB.db){try{localStorage.setItem(LS,JSON.stringify(stateObj()))}catch(e){toast('Pamięć pełna – usuń część zdjęć')}return}
+  if(saveQ)return;saveQ=Promise.resolve().then(()=>{saveQ=null;return IDB.set('state',clean(stateObj()))}).catch(()=>toast('Nie udało się zapisać danych w telefonie'));
+}
+function loadLocal(){const d=window.__IDB;if(d){S.projects=d.projects||[];S.entries=d.entries||[];photoCache=d.photos||{};S.staff=d.staff||[];S.fleet=d.fleet||[];S.stock=d.stock||[];S.weather=d.weather||{}}if(window.__fromLS){window.__fromLS=false;setTimeout(saveLocal,0)}}
+
+/* --- pogoda: YR (api.met.no) na bieżąco, zaległe godziny z Open-Meteo --- */
+const SYM={clearsky:'Bezchmurnie',fair:'Niewielkie zachmurzenie',partlycloudy:'Częściowe zachmurzenie',cloudy:'Pochmurno',fog:'Mgła',lightrain:'Słaby deszcz',rain:'Deszcz',heavyrain:'Ulewa',lightrainshowers:'Przelotny słaby deszcz',rainshowers:'Przelotny deszcz',heavyrainshowers:'Przelotna ulewa',lightsleet:'Słaby deszcz ze śniegiem',sleet:'Deszcz ze śniegiem',heavysleet:'Silny deszcz ze śniegiem',lightsleetshowers:'Przelotny deszcz ze śniegiem',sleetshowers:'Przelotny deszcz ze śniegiem',heavysleetshowers:'Przelotny deszcz ze śniegiem',lightsnow:'Słaby śnieg',snow:'Śnieg',heavysnow:'Intensywny śnieg',lightsnowshowers:'Przelotny słaby śnieg',snowshowers:'Przelotny śnieg',heavysnowshowers:'Przelotny intensywny śnieg'};
+const symDesc=c=>{if(!c)return'';let b=c.split('_')[0];const th=b.includes('andthunder');b=b.replace('andthunder','');return(SYM[b]||b)+(th?' z burzą':'')};
+const WMO=c=>c===0?'Bezchmurnie':c<=2?'Częściowe zachmurzenie':c===3?'Pochmurno':c<=48?'Mgła':c<=55?'Mżawka':c<=57?'Marznąca mżawka':c<=61?'Słaby deszcz':c<=63?'Deszcz':c<=65?'Ulewa':c<=67?'Marznący deszcz':c<=71?'Słaby śnieg':c<=75?'Śnieg':c===77?'Śnieg ziarnisty':c<=81?'Przelotny deszcz':c===82?'Przelotna ulewa':c<=86?'Przelotny śnieg':'Burza';
+const DIRS=['N','NE','E','SE','S','SW','W','NW'];const dir=d=>DIRS[Math.round((d||0)/45)%8];
+const p2=n=>String(n).padStart(2,'0');const stamp=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes());
+function slotTime(date,k){const d=parse(date);d.setHours(k==='24'?24:+k,0,0,0);return d}
+let wxBusy=false,wxLast=0;
+async function pwaWeather(force){
+  if(wxBusy||!navigator.onLine)return;if(!force&&Date.now()-wxLast<10*60e3)return;wxBusy=true;wxLast=Date.now();let changed=false;
+  try{
+    const now=new Date();const days=[today()];if(now.getHours()<3){const y=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);days.unshift(ymd(y))}
+    for(const p of S.projects.filter(x=>(x.status||'aktywna')==='aktywna'&&x.lat&&x.lon)){
+      const lat=(+p.lat).toFixed(4),lon=(+p.lon).toFixed(4);let yr=null,om=null;
+      try{const r=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+lat+'&lon='+lon);if(r.ok)yr=(await r.json()).properties.timeseries}catch(_){}
+      for(const date of days){
+        const key=p.id+'_'+date;const doc=S.weather[key]||{projectId:p.id,date,slots:{}};doc.slots=doc.slots||{};
+        for(const k of SLOTS){
+          const t=slotTime(date,k),cur=doc.slots[k],diff=(now-t)/60e3;
+          if(cur&&cur.kind==='odczyt')continue;
+          let val=null;
+          if(yr&&diff>=-30&&diff<=90){ // odczyt przy danej godzinie
+            let best=null;for(const x of yr){const tt=new Date(x.time);if(tt<=now&&(!best||tt>new Date(best.time)))best=x}best=best||yr[0];
+            val=yrVal(best,'odczyt');
+          }else if(yr&&diff<-30){ // prognoza na później
+            let best=yr[0];for(const x of yr)if(Math.abs(new Date(x.time)-t)<Math.abs(new Date(best.time)-t))best=x;
+            val=yrVal(best,'prognoza');
+          }else if(diff>90&&(!cur||cur.kind==='prognoza')){ // przegapiona godzina – dane archiwalne
+            if(om===null){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly=temperature_2m,relative_humidity_2m,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=Europe%2FWarsaw&past_days=2&forecast_days=2');om=r.ok?(await r.json()).hourly:false}catch(_){om=false}}
+            if(om){const iso=ymd(t)+'T'+p2(t.getHours())+':00';const i=om.time.indexOf(iso);if(i>=0)val={time:stamp(t),temp:om.temperature_2m[i],wind:om.wind_speed_10m[i],windDir:dir(om.wind_direction_10m[i]),hum:om.relative_humidity_2m[i],cloud:om.cloud_cover[i],press:om.pressure_msl[i],prec:om.precipitation[i],desc:WMO(om.weather_code[i]),src:'Open-Meteo',kind:'archiwum',fetchedAt:stamp(now)}}
+          }
+          if(val){doc.slots[k]=val;changed=true}
+        }
+        if(Object.keys(doc.slots).length)S.weather[key]=doc;
+      }
+    }
+  }finally{wxBusy=false}
+  if(changed){saveLocal();if(ui.edit){const b=$('#wxBox');if(b)b.innerHTML=hoursTable(hoursOf(ui.edit),coordNote())}else if(!document.querySelector('dialog[open]'))render()}
+}
+function yrVal(x,kind){const i=x.data.instant.details,n=x.data.next_1_hours||x.data.next_6_hours||{};const c=n.summary?.symbol_code||'';
+  return{time:stamp(new Date(x.time)),temp:i.air_temperature,wind:i.wind_speed,windDir:dir(i.wind_from_direction),hum:i.relative_humidity,cloud:i.cloud_area_fraction,press:i.air_pressure_at_sea_level,prec:n.details?.precipitation_amount??0,symbol:c,desc:symDesc(c),src:'YR',kind,fetchedAt:stamp(new Date())}}
+
+/* --- pobieranie plików --- */
+function blobSave(filename,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:type||'application/octet-stream'}));a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+
+/* --- kopia danych --- */
+function backupCard(){
+  const n=Object.keys(photoCache).length;
+  const box=document.createElement('section');box.className='card';box.style.marginTop='16px';
+  box.innerHTML='<h3>Kopia danych</h3><p class="small">Dane są zapisane tylko w tym telefonie. Rób regularnie kopię (plik .json ze wszystkim, także zdjęciami) i trzymaj ją np. na Dysku Google. Z kopii przeniesiesz też dziennik na inny telefon.</p><div class="bar" style="margin-top:10px"><button type="button" class="pri" id="bkSave">Pobierz kopię</button><label class="lnk" style="margin:0;cursor:pointer">Przywróć z pliku<input type="file" id="bkLoad" accept="application/json,.json" style="display:none"></label></div><div class="note">'+S.projects.length+' budów · '+S.entries.length+' wpisów · '+n+' zdjęć</div>';
+  $('#main').append(box);
+  $('#bkSave').onclick=()=>{blobSave('dziennik-budowy-kopia-'+today()+'.json',JSON.stringify({app:'dziennik-budowy',v:1,...stateObj()}),'application/json');try{localStorage.setItem(LS+'.bk',Date.now())}catch(_){}toast('Pobrano kopię danych')};
+  $('#bkLoad').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='dziennik-budowy'||!Array.isArray(d.projects))throw 0;
+    dialog('<h2>Przywrócić kopię?</h2><p>Plik: '+esc(f.name)+'<br>'+d.projects.length+' budów, '+(d.entries||[]).length+' wpisów.</p><p class="small">Obecne dane w telefonie zostaną zastąpione.</p><div class="bar end"><button value="no" class="ghost">Anuluj</button><button value="ok" class="pri">Przywróć</button></div>',v=>{if(v!=='ok')return;window.__IDB=d;loadLocal();saveLocal();pickProject();render();toast('Przywrócono kopię')})}catch(_){toast('To nie jest plik kopii dziennika')}ev.target.value=''};
+}
+
+/* --- instalacja --- */
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#inst')?.classList.remove('hidden')});
+addEventListener('appinstalled',()=>{$('#inst')?.classList.add('hidden');toast('Zainstalowano aplikację')});
+window.__dz={wx:()=>pwaWeather(true),st:()=>({e:S.entries.length,p:S.projects.length,w:Object.keys(S.weather).length})};
+function pwaInit(){
+  const b=$('#inst');if(b)b.onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;b.classList.add('hidden')};
+  pwaWeather(true);setInterval(()=>pwaWeather(false),5*60e3);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pwaWeather(false)});
+  addEventListener('online',()=>pwaWeather(true));
+}
+
+try{navigator.storage?.persist?.()}catch(_){}
+IDB.open().then(()=>IDB.get('state')).catch(()=>{IDB.bad=true;return null}).then(d=>{if(!d){try{d=JSON.parse(localStorage.getItem(LS)||'null');if(d)window.__fromLS=true}catch(_){}}window.__IDB=d||null;start({});pwaInit()});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
