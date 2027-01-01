@@ -82,7 +82,7 @@ main{padding-block:22px 110px}
 .rows{display:grid;gap:8px}
 .row{display:grid;gap:8px;align-items:end}
 .row.w{grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,.7fr) minmax(0,.7fr) 44px}
-.row.m{grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,.8fr) 44px}
+.row.m{grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,.7fr) minmax(0,.6fr) 44px}
 .row.t{grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr) 44px}
 @media(max-width:600px){.row.w,.row.m,.row.t{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px;border:1.5px solid var(--line);border-radius:10px}.row .full{grid-column:1/-1}}
 .row label{font-size:13px}
@@ -113,6 +113,18 @@ table.wx td,table.wx th{white-space:nowrap}table.wx tbody th{color:var(--mut);fo
 .works{margin:0;padding-inline-start:20px}.works li{margin:2px 0}.row.wk{grid-template-columns:minmax(0,1fr) 44px}
 @media(max-width:600px){.row.wk{grid-template-columns:minmax(0,1fr) 44px;padding:0;border:0}}
 .chips.pick{margin-bottom:10px}
+.onsite{margin-bottom:6px}.onsite b{color:var(--hdt)}
+.clist{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.clist li{display:flex;align-items:center;gap:8px;background:var(--pan);border-radius:6px;padding-inline-end:8px}.clist li.sel{background:#2a1b1a;box-shadow:inset 4px 0 0 var(--y)}
+.ck{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px}.ck:focus-visible{outline:3px solid #fff}
+.ck .box{flex:none;width:22px;height:22px;border:2px solid #8a8a8a;border-radius:4px;display:grid;place-items:center}.ck[aria-checked=true] .box{background:var(--y);border-color:var(--y)}.ck[aria-checked=true] .box::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ck .nm{display:grid}.ck .nm .small{font-size:13px}
+.qty{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-weight:500;font-size:15px}.qty input{width:84px;min-height:40px;text-align:end;padding:6px 8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tot{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-top:2px solid var(--line);font-size:15px}.tot span{color:var(--mut)}
+.stepnav,.stepbar{display:none}
+@media(max-width:860px){#ef .step{display:none}#ef .step.on{display:block}.stepnav{display:block;margin-top:8px;color:var(--hdt);font-weight:500}
+.stepbar{display:flex;align-items:center;justify-content:space-between;gap:6px;position:sticky;bottom:0;background:var(--card);padding:10px 0;margin-top:14px;border-top:1px solid var(--line);z-index:3}
+.dots{display:flex;gap:2px}.dots button{min-height:32px;width:22px;padding:0;border:0;background:transparent}.dots i{display:block;width:8px;height:8px;border-radius:4px;background:#666;margin:auto}.dots button[aria-current=step] i{background:#fff;width:18px}}
 .mic{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 22px;border-radius:28px;border:0;background:var(--y);color:#fff;font-size:17px;font-weight:500;box-shadow:0 2px 6px rgba(0,0,0,.45)}.mic svg{width:24px;height:24px;fill:currentColor}
 .mic.on{background:#fff;color:var(--y);animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(211,47,47,.35)}}
 @media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
@@ -152,10 +164,10 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <a href="#budowy" data-v="budowy">Budowy</a>
   <a href="#wpisy" data-v="wpisy">Wpisy</a>
   <a href="#pracownicy" data-v="pracownicy">Pracownicy</a>
-  <a href="#sprzet" data-v="sprzet">Sprzęt</a>
+  <a href="#sprzet" data-v="sprzet">Maszyny</a>
   <a href="#materialy" data-v="materialy">Materiały</a>
   <a href="#budowa" data-v="budowa">Dane budowy</a>
-  <a href="#zasoby" data-v="zasoby">Zespół i zasoby</a>
+  <a href="#zasoby" data-v="zasoby">Firma i zasoby</a>
 </div></nav>
 <button type="button" class="fab hidden" id="fab" aria-label="Dodaj">+</button>
 <main class="wrap" id="main"><p class="small">Wczytywanie dziennika…</p></main>
@@ -183,9 +195,10 @@ const PREC=['brak','słabe','umiarkowane','intensywne'];
 const LS='dziennikBudowy.v1';
 
 let db=null,mode='loading',canWrite=true;
-let S={projects:[],entries:[],weather:{},staff:[],fleet:[],stock:[]};
+let S={projects:[],entries:[],weather:{},staff:[],fleet:[],stock:[],settings:{}};
+const SET=()=>Object.assign({autofill:true,sortAsc:false,firm:'',firmAddr:'',firmNip:'',firmPhone:'',firmEmail:''},S.settings||{});
 const VIEWS=['budowy','wpisy','pracownicy','sprzet','materialy','budowa','zasoby'];
-const RES={staff:{t:'Pracownicy',one:'pracownika',f:[['n','Imię i nazwisko'],['r','Funkcja'],['ph','Telefon','tel'],['em','E-mail','email'],['rate','Stawka godzinowa (zł)','dec']]},fleet:{t:'Maszyny',one:'maszynę',f:[['n','Nazwa maszyny'],['reg','Nr rej. / ewid.'],['rate','Stawka za godzinę (zł)','dec']]},stock:{t:'Materiały',one:'materiał',f:[['n','Nazwa materiału'],['u','Jednostka'],['price','Cena za jednostkę (zł)','dec']]}};
+const RES={staff:{t:'Pracownicy',one:'pracownika',f:[['n','Imię i nazwisko'],['r','Funkcja'],['ph','Telefon','tel'],['em','E-mail','email'],['rate','Stawka godzinowa (zł)','dec']]},fleet:{t:'Maszyny',one:'maszynę',f:[['n','Nazwa maszyny'],['reg','Nr rej. / ewid.'],['u','Jednostka rozliczenia (h, L, mth…)'],['rate','Cena jednostkowa (zł)','dec']]},stock:{t:'Materiały',one:'materiał',f:[['n','Nazwa materiału'],['u','Jednostka miary'],['price','Cena jednostkowa (zł)','dec']]}};
 const SLOTS=['07','12','17','24'];
 let ui={view:'budowy',pid:null,sel:null,edit:null,q:'',per:'tydzien',off:0,pst:'aktywna',rq:''};
 let photoCache={};
@@ -216,6 +229,7 @@ const findRes=(k,id,n)=>S[k].find(x=>x.id===id)||S[k].find(x=>x.n&&x.n===n);
 const wRate=w=>num(w.rate)||num(findRes('staff',w.sid,w.n)?.rate);
 const mRate=m=>num(m.rate)||num(findRes('fleet',m.mid,m.n)?.rate);
 const tPrice=m=>num(m.price)||num(findRes('stock',m.tid,m.n)?.price);
+const mUnit=m=>m.u||findRes('fleet',m.mid,m.n)?.u||'h';
 const costs=e=>({lab:(e.workers||[]).reduce((s,w)=>s+num(w.c||1)*num(w.h)*wRate(w),0),mach:(e.machines||[]).reduce((s,m)=>s+num(m.h)*mRate(m),0),mat:(e.materials||[]).reduce((s,m)=>s+num(m.q)*tPrice(m),0)});
 const workLines=e=>String(e.works||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const hoursBetween=(a,b)=>{const t=x=>{const [h,m]=String(x||'').split(':').map(Number);return h*60+(m||0)};const d=(t(b)-t(a))/60;return isFinite(d)&&d>0?Math.round(d*4)/4:8};
@@ -253,7 +267,7 @@ function renderHeader(){
   const p=proj();const es=p?entriesOf(p.id):[];
   const glob=ui.view==='budowy'||ui.view==='zasoby';
   $('#sub').textContent=p?[p.address,p.manager&&('kierownik: '+p.manager)].filter(Boolean).join(' · ')||'Wpisy dzienne, ludzie, sprzęt, materiały i zdjęcia':(mode==='db'?'Zapisywane online dla całego zespołu':'Dane zapisane w tym telefonie');
-  const st=[[es.length,'wpisów w dzienniku'],[fmt(es.reduce((s,e)=>s+manH(e),0)),'roboczogodzin'],[fmt(es.reduce((s,e)=>s+(e.machines||[]).reduce((a,m)=>a+num(m.h),0),0)),'godzin pracy sprzętu'],[es.reduce((s,e)=>s+(e.photoCount||0),0),'zdjęć']];
+  const st=[[es.length,'wpisów w dzienniku'],[fmt(es.reduce((s,e)=>s+manH(e),0)),'roboczogodzin'],[fmt(es.reduce((s,e)=>s+(e.machines||[]).filter(m=>mUnit(m)==='h').reduce((a,m)=>a+num(m.h),0),0)),'godzin pracy maszyn'],[es.reduce((s,e)=>s+(e.photoCount||0),0),'zdjęć']];
   if(glob){const m=today().slice(0,7);const em=S.entries.filter(e=>e.date.startsWith(m));st.splice(0,4,[S.projects.filter(x=>(x.status||'aktywna')==='aktywna').length,'aktywnych budów'],[S.entries.length,'wpisów łącznie'],[fmt(em.reduce((s,e)=>s+manH(e),0)),'roboczogodzin w tym miesiącu'],[S.staff.length,'osób w zespole']);$('#sub').textContent='Wszystkie budowy firmy'}
   $('#stats').innerHTML=st.map(([b,s])=>'<div><b>'+esc(b)+'</b><span>'+s+'</span></div>').join('');
   const has=es.some(e=>e.date===today());
@@ -291,7 +305,7 @@ function renderEntries(){
    '<div class="chips" role="tablist">'+[['tydzien','Tydzień'],['miesiac','Miesiąc'],['wszystko','Wszystko']].map(([k,l])=>'<button type="button" role="tab" data-per="'+k+'" aria-pressed="'+(ui.per===k)+'">'+l+'</button>').join('')+'</div>'+
    (q?'':'<div class="pernav">'+(ui.per==='wszystko'?'':'<button type="button" class="ghost" id="pPrev" aria-label="Poprzedni okres">‹</button>')+'<div><b>'+esc(P.label)+'</b>'+(P.sub?'<div class="small">'+esc(P.sub)+'</div>':'')+'</div>'+(ui.per==='wszystko'?'':'<button type="button" class="ghost" id="pNext" aria-label="Następny okres">›</button>')+'</div>')+
    '<div><label for="q">Szukaj we wszystkich wpisach</label><input id="q" type="search" placeholder="np. zbrojenie, Kowalski, beton" value="'+esc(ui.q)+'"></div>'+
-   '<div class="list" id="list">'+(list.length?list.map(itemHtml).join(''):'<p class="small">'+(q?'Nic nie znaleziono.':(es.length?'Brak wpisów w tym okresie.':'Brak wpisów – dodaj pierwszy.'))+'</p>')+'</div>'+
+   '<div class="list" id="list">'+(list.length?(SET().sortAsc?list.slice().reverse():list).map(itemHtml).join(''):'<p class="small">'+(q?'Nic nie znaleziono.':(es.length?'Brak wpisów w tym okresie.':'Brak wpisów – dodaj pierwszy.'))+'</p>')+'</div>'+
    '</aside><section id="pane"></section></div>';
   if(canWrite)$('#addE').onclick=()=>startEdit(null);
   document.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{ui.per=b.dataset.per;ui.off=0;renderEntries()});
@@ -317,10 +331,11 @@ function renderPane(){
    '<div class="bar">'+(canWrite?'<button type="button" id="edE">Edytuj</button><button type="button" class="ghost" id="cpE">Kopiuj na dziś</button>':'')+'<button type="button" class="ghost" id="txE">Kopiuj tekst</button></div></div>'+
    '<div class="sec"><h3>Pogoda</h3>'+hoursTable(hoursOf(e),e.weather?.hours?'':'')+'<dl style="margin-top:12px"><dt>Warunki</dt><dd>'+esc(w.cond||'–')+'</dd><dt>Temperatura</dt><dd>'+(w.temp!==''&&w.temp!=null?esc(w.temp)+' °C':'–')+'</dd><dt>Opady</dt><dd>'+esc(w.prec||'–')+'</dd><dt>Wiatr</dt><dd>'+esc(w.wind||'–')+'</dd></dl></div>'+
    (workLines(e).length?'<div class="sec"><h3>Lista prac</h3><ul class="works">'+workLines(e).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
-   (()=>{const c=costs(e);return c.lab+c.mach+c.mat>0?'<div class="sec"><h3>Koszty dnia <span class="big" style="font-size:28px">'+esc(zl(c.lab+c.mach+c.mat))+'</span></h3><div class="small">robocizna '+esc(zl(c.lab))+' · sprzęt '+esc(zl(c.mach))+' · materiały '+esc(zl(c.mat))+'</div></div>':''})()+
-   '<div class="sec"><h3>Pracownicy <span class="small">'+fmt(people(e))+' os. · '+fmt(manH(e))+' rbh</span></h3>'+tbl([['Pracownik / firma'],['Funkcja'],['Osób',1],['Godz.',1]],(e.workers||[]).map(x=>[x.n,x.r,x.c||1,x.h]))+'</div>'+
-   '<div class="sec"><h3>Sprzęt</h3>'+tbl([['Maszyna'],['Nr / operator'],['Godz.',1]],(e.machines||[]).map(x=>[x.n,x.id,x.h]))+'</div>'+
-   '<div class="sec"><h3>Materiały</h3>'+tbl([['Materiał'],['Ilość',1],['Jedn.'],['Dostawca / WZ']],(e.materials||[]).map(x=>[x.n,x.q,x.u,x.s]))+'</div>'+
+   (()=>{const c=costs(e);return c.lab+c.mach+c.mat>0?'<div class="sec"><h3>Koszt dnia razem <span class="big" style="font-size:28px">'+esc(zl(c.lab+c.mach+c.mat))+'</span></h3><div class="small">pracownicy '+esc(zl(c.lab))+' + maszyny '+esc(zl(c.mach))+' + materiały '+esc(zl(c.mat))+'</div></div>':''})()+
+   (()=>{const c=costs(e);const k=v=>v>0?zl(v):'–';const tot=(t,v)=>'<div class="tot"><span>Suma</span><b>'+esc(t)+(v>0?' · '+esc(zl(v)):'')+'</b></div>';
+    return '<div class="sec"><h3>Pracownicy <span class="small">'+fmt(people(e))+' os.</span></h3>'+tbl([['Pracownik'],['Funkcja'],['Godz.',1],['Koszt',1]],(e.workers||[]).map(x=>[x.n,x.r,(num(x.c||1)>1?fmt(num(x.c))+' × ':'')+fmt(num(x.h))+' h',k(num(x.c||1)*num(x.h)*wRate(x))]))+((e.workers||[]).length?tot(fmt(manH(e))+' h',c.lab):'')+'</div>'+
+    '<div class="sec"><h3>Maszyny</h3>'+tbl([['Maszyna'],['Nr / operator'],['Ilość',1],['Koszt',1]],(e.machines||[]).map(x=>[x.n,x.id,fmt(num(x.h))+' '+mUnit(x),k(num(x.h)*mRate(x))]))+((e.machines||[]).length?tot((e.machines||[]).length+' poz.',c.mach):'')+'</div>'+
+    '<div class="sec"><h3>Materiały</h3>'+tbl([['Materiał'],['Ilość',1],['Cena jedn.',1],['Koszt',1],['Dostawca / WZ']],(e.materials||[]).map(x=>[x.n,fmt(num(x.q))+' '+(x.u||''),tPrice(x)?zl(tPrice(x)):'–',k(num(x.q)*tPrice(x)),x.s]))+((e.materials||[]).length?tot((e.materials||[]).length+' poz.',c.mat):'')+'</div>'})()+
    txt('Odbiory i kontrole',e.inspections)+txt('Problemy i przestoje',e.issues)+txt('Uwagi i polecenia',e.notes)+
    ((e.voice||[]).length?'<div class="sec"><h3>Notatki głosowe</h3><ul class="vview">'+e.voice.map(v=>'<li><b>'+esc(v.at||'')+'</b>'+esc(v.text)+'</li>').join('')+'</ul></div>':'')+
    '<div class="sec"><h3>Zdjęcia</h3><div class="photos" id="ph"><p class="small">'+(e.photoCount?'Wczytywanie zdjęć…':'Brak zdjęć.')+'</p></div></div></article>';
@@ -338,7 +353,7 @@ async function loadPhotos(eid){
 function blankEntry(){const p=proj()||{};return{id:uid(),projectId:ui.pid,date:today(),author:localStorage.getItem?.(LS+'.author')||'',from:p.hFrom||'07:00',to:p.hTo||'15:00',weather:{cond:'',temp:'',prec:'brak',wind:''},works:'',workers:pool('staff').length?[]:[{n:'',r:'',c:1,h:hoursBetween(p.hFrom||'07:00',p.hTo||'15:00')}],machines:[],materials:[],inspections:'',issues:'',notes:'',voice:[],status:'szkic',signedBy:'',photoCount:0}}
 function startEdit(e,copyToday){
   let d;
-  if(!e){d=blankEntry();const last=entriesOf(ui.pid)[0];if(last){d.workers=clean(last.workers||[]);d.machines=clean(last.machines||[]);d.from=last.from;d.to=last.to}d._new=true;d._photos=[]}
+  if(!e){d=blankEntry();const last=entriesOf(ui.pid)[0];if(last&&SET().autofill){d.workers=clean(last.workers||[]);d.machines=clean(last.machines||[]);d.from=last.from;d.to=last.to}d._new=true;d._photos=[]}
   else if(copyToday){d=blankEntry();Object.assign(d,{workers:clean(e.workers||[]),machines:clean(e.machines||[]),from:e.from,to:e.to,works:e.works});d._new=true;d._photos=[]}
   else{d=clean(e);d._photos=null}
   try{if(!d.author)d.author=localStorage.getItem(LS+'.author')||''}catch(_){}
@@ -351,33 +366,44 @@ function startEdit(e,copyToday){
 function rowsHtml(kind){
   const d=ui.edit;const f=(k,i,lab,val,extra='')=>'<div class="'+(extra.includes('full')?'full':'')+'"><label for="'+kind+k+i+'">'+lab+'</label><input id="'+kind+k+i+'" data-k="'+kind+'" data-i="'+i+'" data-f="'+k+'" value="'+esc(val)+'" '+extra.replace('full','')+'></div>';
   const rm=i=>'<button type="button" class="del" data-rm="'+kind+'" data-i="'+i+'" aria-label="Usuń wiersz">✕</button>';
-  if(kind==='workers')return d.workers.map((x,i)=>'<div class="row w">'+f('n',i,'Pracownik / firma',x.n,'full list="dlWorkers"')+f('r',i,'Funkcja',x.r,'list="dlRoles"')+f('c',i,'Osób',x.c,'inputmode="decimal"')+f('h',i,'Godz.',x.h,'inputmode="decimal"')+rm(i)+'</div>').join('');
-  if(kind==='machines')return d.machines.map((x,i)=>'<div class="row m">'+f('n',i,'Maszyna',x.n,'full list="dlMach"')+f('id',i,'Nr / operator',x.id)+f('h',i,'Godz.',x.h,'inputmode="decimal"')+rm(i)+'</div>').join('');
-  return d.materials.map((x,i)=>'<div class="row t">'+f('n',i,'Materiał',x.n,'full list="dlMat"')+f('q',i,'Ilość',x.q,'inputmode="decimal"')+f('u',i,'Jedn.',x.u,'list="dlUnits"')+f('s',i,'Dostawca / WZ',x.s)+rm(i)+'</div>').join('');
+  if(kind==='workers')return d.workers.map((x,i)=>x.sid?'':'<div class="row w">'+f('n',i,'Pracownik / firma',x.n,'full list="dlWorkers"')+f('r',i,'Funkcja',x.r,'list="dlRoles"')+f('c',i,'Osób',x.c,'inputmode="decimal"')+f('h',i,'Godz.',x.h,'inputmode="decimal"')+rm(i)+'</div>').join('');
+  if(kind==='machines')return d.machines.map((x,i)=>x.mid?'':'<div class="row m">'+f('n',i,'Maszyna',x.n,'full list="dlMach"')+f('id',i,'Nr / operator',x.id)+f('h',i,'Ilość',x.h,'inputmode="decimal"')+f('u',i,'Jedn.',x.u||'h')+rm(i)+'</div>').join('');
+  return d.materials.map((x,i)=>x.tid?'':'<div class="row t">'+f('n',i,'Materiał',x.n,'full list="dlMat"')+f('q',i,'Ilość',x.q,'inputmode="decimal"')+f('u',i,'Jedn.',x.u,'list="dlUnits"')+f('s',i,'Dostawca / WZ',x.s)+rm(i)+'</div>').join('');
 }
 function pool(k){const p=proj()||{};const ids=p[k+'Ids']||[];const a=S[k].filter(x=>!ids.length||ids.includes(x.id));return a.sort((x,y)=>String(x.n).localeCompare(String(y.n),'pl'))}
 const PK={workers:['staff','sid'],machines:['fleet','mid'],materials:['stock','tid']};
 function pickHtml(kind){const [rk,f]=PK[kind];const a=pool(rk);const d=ui.edit;
-  if(!a.length)return '<p class="small">Dodaj '+(kind==='workers'?'pracowników':kind==='machines'?'maszyny':'materiały')+' w „Zespół i zasoby”, a tu wystarczy je zaznaczyć.</p>';
-  return '<div class="chips pick" id="pk-'+kind+'">'+a.map(x=>'<button type="button" data-pk="'+kind+'" data-id="'+esc(x.id)+'" aria-pressed="'+(d[kind].some(r=>r[f]===x.id))+'">'+esc(x.n)+'</button>').join('')+'</div>';}
+  if(!a.length)return '<p class="small" id="pk-'+kind+'">Dodaj '+(kind==='workers'?'pracowników':kind==='machines'?'maszyny':'materiały')+' w „Firma i zasoby”, a tu wystarczy je zaznaczyć.</p>';
+  const on=a.filter(x=>d[kind].some(r=>r[f]===x.id)).length;
+  return '<div id="pk-'+kind+'"><div class="small onsite">Na budowie: <b>'+on+' / '+a.length+'</b></div><ul class="clist">'+a.map(x=>{const i=d[kind].findIndex(r=>r[f]===x.id);const r=d[kind][i];const sel=i>=0;
+    const pr=kind==='materials'?x.price:x.rate;const unit=kind==='workers'?'h':kind==='machines'?(x.u||'h'):(x.u||'');const qf=kind==='materials'?'q':'h';
+    return '<li class="'+(sel?'sel':'')+'"><button type="button" class="ck" role="checkbox" aria-checked="'+sel+'" data-pk="'+kind+'" data-id="'+esc(x.id)+'"><span class="box" aria-hidden="true"></span><span class="nm"><b>'+esc(x.n)+'</b>'+(num(pr)?'<span class="small">'+esc(zl(num(pr)))+' / '+esc(unit||'jedn.')+'</span>':'')+'</span></button>'+
+      (sel?'<label class="qty"><span class="sr">Ilość – '+esc(x.n)+'</span><input inputmode="decimal" data-k="'+kind+'" data-i="'+i+'" data-f="'+qf+'" value="'+esc(r[qf]??'')+'" placeholder="0"><span>'+esc(unit)+'</span></label>':'')+'</li>'}).join('')+'</ul></div>';}
 function worksHtml(){return ui.edit._works.map((x,i)=>'<div class="row wk"><input aria-label="Praca '+(i+1)+'" data-wk="'+i+'" value="'+esc(x)+'" placeholder="np. Korytowanie pod parking – 650 m²"><button type="button" class="del" data-wkrm="'+i+'" aria-label="Usuń pozycję">✕</button></div>').join('')}
+const STEPS=['Pogoda i czas pracy','Lista prac','Maszyny','Materiały','Pracownicy','Uwagi, zdjęcia i status'];
+function stepTop(){const st=ui.edit._step||0;return 'Krok '+(st+1)+' z '+STEPS.length+' · '+STEPS[st]}
+function stepBar(){const st=ui.edit._step||0;return '<button type="button" class="ghost" id="stPrev"'+(st?'':' disabled')+'>‹ Powrót</button><span class="dots">'+STEPS.map((t,i)=>'<button type="button" data-go="'+i+'" aria-label="Krok '+(i+1)+': '+t+'"'+(i===st?' aria-current="step"':'')+'><i></i></button>').join('')+'</span>'+(st<STEPS.length-1?'<button type="button" class="ghost" id="stNext">Dalej ›</button>':'<button type="submit" class="pri">Zapisz</button>')}
+function goStep(n){const d=ui.edit;d._step=Math.max(0,Math.min(STEPS.length-1,n));document.querySelectorAll('#ef .step').forEach(x=>x.classList.toggle('on',+x.dataset.st===d._step));$('#stTop').textContent=stepTop();$('#stBar').innerHTML=stepBar();snap();$('#ef').scrollIntoView({block:'start'})}
 function editorHtml(){
-  const d=ui.edit,w=d.weather;
+  const d=ui.edit,w=d.weather;const st=d._step||0;
   const ta=(id,lab,ph)=>'<div class="sec"><h3><label for="'+id+'" style="all:unset">'+lab+'</label></h3><textarea id="'+id+'" data-top="'+id+'" placeholder="'+ph+'">'+esc(d[id])+'</textarea></div>';
+  const step=(i,h)=>'<div class="step'+(i===st?' on':'')+'" data-st="'+i+'">'+h+'</div>';
+  const add=k=>'<div class="bar" style="margin-top:8px"><button type="button" class="ghost" data-add="'+k+'">Dodaj spoza listy</button></div>';
   return '<form class="card" id="ef" novalidate><div class="bar" style="justify-content:space-between"><h2>'+(d._new?'Nowy wpis':'Edycja wpisu')+'</h2><span class="small">'+esc(proj()?.name||'')+'</span></div>'+
-  '<div class="grid" style="margin-top:14px"><div><label for="date">Data</label><input type="date" id="date" data-top="date" value="'+esc(d.date)+'" required></div><div><label for="from">Praca od</label><input type="time" id="from" data-top="from" value="'+esc(d.from)+'"></div><div><label for="to">do</label><input type="time" id="to" data-top="to" value="'+esc(d.to)+'"></div><div><label for="author">Wpisujący</label><input id="author" data-top="author" value="'+esc(d.author)+'" placeholder="imię i nazwisko"></div></div>'+
-  '<div class="sec" id="vsec">'+voiceHtml()+'</div>'+
-  '<div class="sec"><h3>Pogoda <button type="button" class="ghost" id="wxFill">Uzupełnij z YR</button></h3><div id="wxBox">'+hoursTable(hoursOf(d),coordNote())+'</div><div class="chips" id="wc" style="margin-top:12px">'+WEATHER.map(c=>'<button type="button" aria-pressed="'+(w.cond===c)+'" data-c="'+esc(c)+'">'+c+'</button>').join('')+'</div>'+
-  '<div class="grid" style="margin-top:10px"><div><label for="wtemp">Temperatura °C</label><input id="wtemp" inputmode="decimal" value="'+esc(w.temp)+'"></div><div><label for="wprec">Opady</label><select id="wprec">'+PREC.map(p=>'<option'+(w.prec===p?' selected':'')+'>'+p+'</option>').join('')+'</select></div><div><label for="wwind">Wiatr</label><input id="wwind" value="'+esc(w.wind)+'" placeholder="np. słaby, 5 m/s"></div></div></div>'+
-  '<div class="sec"><h3>Lista prac</h3><div class="rows" id="r-works">'+worksHtml()+'</div><div class="bar" style="margin-top:8px"><button type="button" class="ghost" id="wkAdd">Dodaj pozycję</button></div></div>'+
-  '<div class="sec"><h3>Pracownicy <span class="small" id="wsum"></span></h3>'+pickHtml('workers')+'<div class="rows" id="r-workers">'+rowsHtml('workers')+'</div><div class="bar" style="margin-top:8px"><button type="button" class="ghost" data-add="workers">Dodaj ręcznie</button></div></div>'+
-  '<div class="sec"><h3>Sprzęt</h3>'+pickHtml('machines')+'<div class="rows" id="r-machines">'+rowsHtml('machines')+'</div><div class="bar" style="margin-top:8px"><button type="button" class="ghost" data-add="machines">Dodaj ręcznie</button></div></div>'+
-  '<div class="sec"><h3>Materiały</h3>'+pickHtml('materials')+'<div class="rows" id="r-materials">'+rowsHtml('materials')+'</div><div class="bar" style="margin-top:8px"><button type="button" class="ghost" data-add="materials">Dodaj ręcznie</button></div></div>'+
-  ta('inspections','Odbiory i kontrole','Odbiory częściowe, wizyty inspektora nadzoru, badania…')+
-  ta('issues','Problemy i przestoje','Przestoje, braki materiału, kolizje, wypadki…')+
-  ta('notes','Uwagi i polecenia','Polecenia, ustalenia z inwestorem, uwagi…')+
-  '<div class="sec"><h3>Zdjęcia</h3><input type="file" id="pf" accept="image/*" multiple><div class="note">Zdjęcia są zmniejszane do ok. 1000 px przed zapisem.</div><div class="photos" id="pe" style="margin-top:10px"></div></div>'+
-  '<div class="sec"><h3>Status</h3><div class="grid"><div><label for="status">Status wpisu</label><select id="status" data-top="status"><option value="szkic"'+(d.status!=='zatwierdzony'?' selected':'')+'>Szkic</option><option value="zatwierdzony"'+(d.status==='zatwierdzony'?' selected':'')+'>Zatwierdzony</option></select></div><div><label for="signedBy">Zatwierdził (kierownik)</label><input id="signedBy" data-top="signedBy" value="'+esc(d.signedBy)+'"></div></div></div>'+
+  '<div class="stepnav" id="stTop" aria-live="polite">'+stepTop()+'</div>'+
+  step(0,'<div class="grid" style="margin-top:14px"><div><label for="date">Data</label><input type="date" id="date" data-top="date" value="'+esc(d.date)+'" required></div><div><label for="from">Początek pracy</label><input type="time" id="from" data-top="from" value="'+esc(d.from)+'"></div><div><label for="to">Koniec pracy</label><input type="time" id="to" data-top="to" value="'+esc(d.to)+'"></div><div><label for="author">Wpisujący</label><input id="author" data-top="author" value="'+esc(d.author)+'" placeholder="imię i nazwisko"></div></div>'+
+   '<div class="sec"><h3>Pogoda <button type="button" class="ghost" id="wxFill">Uzupełnij z YR</button></h3><div id="wxBox">'+hoursTable(hoursOf(d),coordNote())+'</div><div class="chips" id="wc" style="margin-top:12px">'+WEATHER.map(c=>'<button type="button" aria-pressed="'+(w.cond===c)+'" data-c="'+esc(c)+'">'+c+'</button>').join('')+'</div>'+
+   '<div class="grid" style="margin-top:10px"><div><label for="wtemp">Temperatura °C</label><input id="wtemp" inputmode="decimal" value="'+esc(w.temp)+'"></div><div><label for="wprec">Opady</label><select id="wprec">'+PREC.map(p=>'<option'+(w.prec===p?' selected':'')+'>'+p+'</option>').join('')+'</select></div><div><label for="wwind">Wiatr</label><input id="wwind" value="'+esc(w.wind)+'" placeholder="np. słaby, 5 m/s"></div></div></div>')+
+  step(1,'<div class="sec" id="vsec">'+voiceHtml()+'</div><div class="sec"><h3>Lista prac</h3><div class="rows" id="r-works">'+worksHtml()+'</div><div class="bar" style="margin-top:8px"><button type="button" class="ghost" id="wkAdd">Dodaj pozycję</button></div></div>')+
+  step(2,'<div class="sec"><h3>Maszyny <span class="small" id="msum"></span></h3>'+pickHtml('machines')+'<div class="rows" id="r-machines">'+rowsHtml('machines')+'</div>'+add('machines')+'</div>')+
+  step(3,'<div class="sec"><h3>Materiały <span class="small" id="tsum"></span></h3>'+pickHtml('materials')+'<div class="rows" id="r-materials">'+rowsHtml('materials')+'</div>'+add('materials')+'</div>')+
+  step(4,'<div class="sec"><h3>Pracownicy <span class="small" id="wsum"></span></h3>'+pickHtml('workers')+'<div class="rows" id="r-workers">'+rowsHtml('workers')+'</div>'+add('workers')+'</div>')+
+  step(5,ta('inspections','Odbiory i kontrole','Odbiory częściowe, wizyty inspektora nadzoru, badania…')+
+   ta('issues','Problemy i przestoje','Przestoje, braki materiału, kolizje, wypadki…')+
+   ta('notes','Uwagi i polecenia','Polecenia, ustalenia z inwestorem, uwagi…')+
+   '<div class="sec"><h3>Zdjęcia</h3><input type="file" id="pf" accept="image/*" multiple><div class="note">Zdjęcia są zmniejszane do ok. 1000 px przed zapisem.</div><div class="photos" id="pe" style="margin-top:10px"></div></div>'+
+   '<div class="sec"><h3>Status</h3><div class="grid"><div><label for="status">Status wpisu</label><select id="status" data-top="status"><option value="szkic"'+(d.status!=='zatwierdzony'?' selected':'')+'>Szkic</option><option value="zatwierdzony"'+(d.status==='zatwierdzony'?' selected':'')+'>Zatwierdzony</option></select></div><div><label for="signedBy">Zatwierdził (kierownik)</label><input id="signedBy" data-top="signedBy" value="'+esc(d.signedBy)+'"></div></div></div>')+
+  '<div class="stepbar" id="stBar">'+stepBar()+'</div>'+
   '<div class="bar end sec">'+(d._new?'':'<button type="button" class="del" id="dE" style="margin-inline-end:auto">Usuń wpis</button>')+'<button type="button" class="ghost" id="cE">Anuluj</button><button type="submit" class="pri" id="sE">Zapisz wpis</button></div></form>';
 }
 function coordNote(){const p=proj();return p&&p.lat&&p.lon?'':'Uzupełnij współrzędne w „Dane budowy”, aby pogoda pobierała się dla dokładnego miejsca.'}
@@ -389,7 +415,7 @@ function fillWx(){const d=ui.edit,h=hoursOf(d);const main=h['12']||h['07']||h['1
   $('#wtemp').value=d.weather.temp;$('#wprec').value=d.weather.prec;$('#wwind').value=d.weather.wind;
   document.querySelectorAll('#wc button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===d.weather.cond));
   toast('Wstawiono pogodę z YR (temp. '+fmt(Math.min(...ts))+'…'+fmt(Math.max(...ts))+' °C)');snap()}
-function wsum(){const e=$('#wsum');if(!e)return;const c=costs(ui.edit);e.textContent=fmt(people(ui.edit))+' os. · '+fmt(manH(ui.edit))+' rbh'+(c.lab>0?' · '+zl(c.lab):'')}
+function wsum(){const d=ui.edit;if(!d)return;const c=costs(d);const set=(id,t)=>{const e=$('#'+id);if(e)e.textContent=t};set('wsum',fmt(people(d))+' os. · '+fmt(manH(d))+' rbh'+(c.lab>0?' · '+zl(c.lab):''));set('msum',c.mach>0?'razem '+zl(c.mach):'');set('tsum',c.mat>0?'razem '+zl(c.mat):'')}
 function drawPhotos(){
   const box=$('#pe');if(!box)return;const ph=ui.edit._photos;
   if(ph===null){box.innerHTML='<p class="small">Wczytywanie zdjęć…</p>';return}
@@ -409,9 +435,10 @@ function bindEditor(){
     ui.dirty=true;snap()});
   f.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
     if(b.dataset.c!=null){d.weather.cond=d.weather.cond===b.dataset.c?'':b.dataset.c;document.querySelectorAll('#wc button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===d.weather.cond));snap()}
-    else if(b.dataset.add){const k=b.dataset.add;d[k].push(k==='workers'?{n:'',r:'',c:1,h:8}:k==='machines'?{n:'',id:'',h:''}:{n:'',q:'',u:'',s:''});$('#r-'+k).innerHTML=rowsHtml(k);const ins=$('#r-'+k).querySelectorAll('input');ins[ins.length-(k==='workers'?4:k==='machines'?3:4)]?.focus();snap()}
+    else if(b.dataset.add){const k=b.dataset.add;d[k].push(k==='workers'?{n:'',r:'',c:1,h:8}:k==='machines'?{n:'',id:'',h:'',u:'h'}:{n:'',q:'',u:'',s:''});$('#r-'+k).innerHTML=rowsHtml(k);const ins=$('#r-'+k).querySelectorAll('input');ins[ins.length-4]?.focus();snap()}
     else if(b.dataset.rm){const k=b.dataset.rm;d[k].splice(+b.dataset.i,1);$('#r-'+k).innerHTML=rowsHtml(k);const pk=$('#pk-'+k);if(pk)pk.outerHTML=pickHtml(k);wsum();snap()}
     else if(b.dataset.px!=null){d._photos.splice(+b.dataset.px,1);drawPhotos()}
+    else if(b.id==='stNext')goStep((d._step||0)+1);else if(b.id==='stPrev')goStep((d._step||0)-1);else if(b.dataset.go!=null)goStep(+b.dataset.go);
     else if(b.id==='micB')micToggle();
     else if(b.id==='vAdd'){d.voice.push({at:hhmm(),text:''});drawVoice();const a=document.querySelectorAll('[data-vn]');a[a.length-1]?.focus();snap()}
     else if(b.dataset.vrm!=null){d.voice.splice(+b.dataset.vrm,1);drawVoice();snap()}
@@ -421,8 +448,8 @@ function bindEditor(){
     else if(b.dataset.pk){const k=b.dataset.pk,[rk,f]=PK[k],x=S[rk].find(y=>y.id===b.dataset.id);if(!x)return;
       const i=d[k].findIndex(r=>r[f]===x.id);
       if(i>=0)d[k].splice(i,1);else{d[k]=d[k].filter(r=>r.n||r.r||r[f]);const h=hoursBetween(d.from,d.to);
-        d[k].push(k==='workers'?{n:x.n,r:x.r||'',c:1,h,sid:x.id,rate:x.rate||''}:k==='machines'?{n:x.n,id:x.reg||'',h,mid:x.id,rate:x.rate||''}:{n:x.n,q:'',u:x.u||'',s:'',tid:x.id,price:x.price||''})}
-      b.setAttribute('aria-pressed',i<0);$('#r-'+k).innerHTML=rowsHtml(k);wsum();snap()}
+        d[k].push(k==='workers'?{n:x.n,r:x.r||'',c:1,h,sid:x.id,rate:x.rate||''}:k==='machines'?{n:x.n,id:x.reg||'',h:(x.u&&x.u!=='h')?'':h,u:x.u||'h',mid:x.id,rate:x.rate||''}:{n:x.n,q:'',u:x.u||'',s:'',tid:x.id,price:x.price||''})}
+      $('#pk-'+k).outerHTML=pickHtml(k);$('#r-'+k).innerHTML=rowsHtml(k);wsum();snap();if(i<0&&(k==='materials'||(k==='machines'&&mUnit(d[k][d[k].length-1])!=='h')))$('#pk-'+k+' input[data-i="'+(d[k].length-1)+'"]')?.focus()}
   });
   $('#pf').onchange=async ev=>{if(d._photos===null){toast('Poczekaj na wczytanie zdjęć');return}for(const file of ev.target.files){try{const data=await shrink(file);d._photos.push({id:uid(),data,caption:'',createdAt:Date.now()});drawPhotos()}catch(_){toast('Nie udało się wczytać: '+file.name)}}ev.target.value=''};
   $('#cE').onclick=()=>{micStop();ui.edit=null;ui.dirty=false;snap();renderEntries()};
@@ -435,7 +462,7 @@ async function saveEntry(){
   if(saving)return;if(V.on){toast('Najpierw zakończ nagrywanie');return}const d=ui.edit;if(!d.date){toast('Podaj datę wpisu');return}
   saving=true;$('#sE').textContent='Zapisywanie…';
   const keep=d._photos;
-  const e=clean(d);e.works=(d._works||[]).map(x=>x.trim()).filter(Boolean).join('\n');delete e._new;delete e._photos;delete e._works;e.voice=(d.voice||[]).map(v=>({at:v.at,text:String(v.text||'').trim()})).filter(v=>v.text);
+  const e=clean(d);e.works=(d._works||[]).map(x=>x.trim()).filter(Boolean).join('\n');delete e._new;delete e._photos;delete e._works;delete e._step;e.voice=(d.voice||[]).map(v=>({at:v.at,text:String(v.text||'').trim()})).filter(v=>v.text);
   e.workers=e.workers.filter(x=>x.n||x.r);e.machines=e.machines.filter(x=>x.n);e.materials=e.materials.filter(x=>x.n);
   {const h=hoursOf(e);if(Object.keys(h).length)e.weather.hours=h}
   e.updatedAt=Date.now();if(!e.createdAt)e.createdAt=Date.now();
@@ -529,11 +556,11 @@ function entryText(e){
   const p=S.projects.find(x=>x.id===e.projectId)||{};const w=e.weather||{};
   const L=[`DZIENNIK BUDOWY – ${p.name||''}`,`Data: ${longDate(e.date)} (${e.from||''}–${e.to||''})`,`Wpisujący: ${e.author||''}`,`Pogoda: ${[w.cond,w.temp!==''&&w.temp!=null?w.temp+' °C':'',w.prec&&'opady: '+w.prec,w.wind&&'wiatr: '+w.wind].filter(Boolean).join(', ')}`,...(()=>{const h=hoursOf(e);return SLOTS.filter(k=>h[k]).map(k=>`  ${k}:00 – ${fmt(num(h[k].temp))} °C, ${h[k].desc||''}, opady ${fmt(num(h[k].prec))} mm/h, wiatr ${fmt(num(h[k].wind))} m/s ${h[k].windDir||''}`)})(),'',`LISTA PRAC:`,...(workLines(e).length?workLines(e).map(x=>'- '+x):['–']),'',`PRACOWNICY (${fmt(people(e))} os., ${fmt(manH(e))} rbh):`];
   (e.workers||[]).forEach(x=>L.push(`- ${x.n} – ${x.r||''}, ${x.c||1} os. × ${x.h||0} h`));
-  L.push('','SPRZĘT:');(e.machines||[]).forEach(x=>L.push(`- ${x.n}${x.id?' ('+x.id+')':''} – ${x.h||0} h`));
+  L.push('','MASZYNY:');(e.machines||[]).forEach(x=>L.push(`- ${x.n}${x.id?' ('+x.id+')':''} – ${x.h||0} ${mUnit(x)}`));
   L.push('','MATERIAŁY:');(e.materials||[]).forEach(x=>L.push(`- ${x.n}: ${x.q} ${x.u||''}${x.s?' – '+x.s:''}`));
   [['ODBIORY I KONTROLE',e.inspections],['PROBLEMY I PRZESTOJE',e.issues],['UWAGI',e.notes]].forEach(([h,v])=>{if(v)L.push('',h+':',v)});
   if((e.voice||[]).length){L.push('','NOTATKI GŁOSOWE:');e.voice.forEach(v=>L.push(`- ${v.at||''} ${v.text}`))}
-  {const c=costs(e);if(c.lab+c.mach+c.mat>0)L.push('',`KOSZTY DNIA: ${zl(c.lab+c.mach+c.mat)} (robocizna ${zl(c.lab)}, sprzęt ${zl(c.mach)}, materiały ${zl(c.mat)})`)}
+  {const c=costs(e);if(c.lab+c.mach+c.mat>0)L.push('',`KOSZT DNIA RAZEM: ${zl(c.lab+c.mach+c.mat)} (pracownicy ${zl(c.lab)} + maszyny ${zl(c.mach)} + materiały ${zl(c.mat)})`)}
   L.push('',`Status: ${e.status==='zatwierdzony'?'zatwierdzony'+(e.signedBy?' – '+e.signedBy:''):'szkic'}`);
   return L.join('\n');
 }
@@ -544,12 +571,12 @@ function summaryData(kind,es){
   const m=new Map();
   for(const e of es){
     if(kind==='pracownicy')for(const w of e.workers||[]){const k=(w.n||'–')+'|'+(w.r||'');const o=m.get(k)||{a:w.n||'–',b:w.r||'',days:new Set(),v:0,cost:0};o.days.add(e.date);const h=num(w.c||1)*num(w.h);o.v+=h;o.cost+=h*wRate(w);m.set(k,o)}
-    if(kind==='sprzet')for(const w of e.machines||[]){const k=w.n;const o=m.get(k)||{a:w.n,b:w.id||'',days:new Set(),v:0,cost:0};o.days.add(e.date);o.v+=num(w.h);o.cost+=num(w.h)*mRate(w);m.set(k,o)}
+    if(kind==='sprzet')for(const w of e.machines||[]){const k=w.n+'|'+mUnit(w);const o=m.get(k)||{a:w.n,b:mUnit(w),days:new Set(),v:0,cost:0};o.days.add(e.date);o.v+=num(w.h);o.cost+=num(w.h)*mRate(w);m.set(k,o)}
     if(kind==='materialy')for(const w of e.materials||[]){const k=(w.n||'')+'|'+(w.u||'');const o=m.get(k)||{a:w.n,b:w.u||'',days:new Set(),v:0,cost:0,sup:new Set()};o.days.add(e.date);o.v+=num(w.q);o.cost+=num(w.q)*tPrice(w);if(w.s)o.sup.add(w.s);m.set(k,o)}
   }
   return [...m.values()].sort((x,y)=>y.v-x.v);
 }
-const SUM={pracownicy:{t:'Ewidencja pracowników',h:['Pracownik / firma','Funkcja','Dni','Roboczogodziny'],u:'rbh'},sprzet:{t:'Ewidencja sprzętu',h:['Maszyna','Nr / operator','Dni pracy','Godziny'],u:'h'},materialy:{t:'Ewidencja materiałów',h:['Materiał','Jednostka','Dni dostaw / zużycia','Ilość razem'],u:''}};
+const SUM={pracownicy:{t:'Ewidencja pracowników',h:['Pracownik / firma','Funkcja','Dni','Roboczogodziny'],u:'rbh'},sprzet:{t:'Ewidencja maszyn',h:['Maszyna','Jedn.','Dni pracy','Ilość'],u:''},materialy:{t:'Ewidencja materiałów',h:['Materiał','Jednostka','Dni dostaw / zużycia','Ilość razem'],u:''}};
 function renderSummary(kind){
   const es=rangeFilter(entriesOf(ui.pid));const rows=summaryData(kind,es);const cfg=SUM[kind];const max=Math.max(1,...rows.map(r=>r.v));
   const total=rows.reduce((s,r)=>s+r.v,0);const tc=rows.reduce((s,r)=>s+r.cost,0);const hc=tc>0;
@@ -557,7 +584,7 @@ function renderSummary(kind){
   if(kind==='pracownicy'){const r=new Map();es.forEach(e=>(e.workers||[]).forEach(w=>{const k=w.r||'bez funkcji';r.set(k,(r.get(k)||0)+num(w.c||1)*num(w.h))}));const a=[...r].sort((x,y)=>y[1]-x[1]);const mx=Math.max(1,...a.map(x=>x[1]));byRole='<div class="card"><h3>Roboczogodziny wg funkcji</h3>'+a.map(([k,v])=>'<div style="margin-top:10px"><div class="bar" style="justify-content:space-between"><span>'+esc(k)+'</span><b>'+fmt(v)+' rbh</b></div><div class="hbar" style="width:'+(v/mx*100)+'%"></div></div>').join('')+'</div>'}
   $('#main').innerHTML='<div class="bar" style="justify-content:space-between;align-items:flex-end;margin-bottom:16px"><div><h2>'+cfg.t+'</h2><div class="small">'+es.length+' wpisów w wybranym okresie</div></div><div class="bar"><div><label for="from">Od</label><input type="date" id="from" value="'+esc(ui.from||'')+'"></div><div><label for="to">Do</label><input type="date" id="to" value="'+esc(ui.to||'')+'"></div></div></div>'+
    '<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,320px)"><div class="card">'+(rows.length?'<table class="stack"><thead><tr>'+cfg.h.concat(hc?['Koszt']:[]).map((h,i)=>'<th'+(i>1?' class="n"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.a)+(r.sup&&r.sup.size?'<div class="small">'+esc([...r.sup].join(', '))+'</div>':'')+'<div class="hbar" style="width:'+(r.v/max*100)+'%"></div></td><td>'+esc(r.b)+'</td><td class="n">'+r.days.size+'</td><td class="n"><b>'+fmt(r.v)+'</b></td>'+(hc?'<td class="n">'+esc(r.cost>0?zl(r.cost):'–')+'</td>':'')+'</tr>').join('')+'</tbody></table>':'<p class="small">Brak danych w tym okresie.</p>')+'</div>'+
-   '<div class="side">'+(kind!=='materialy'||hc?'<div class="card">'+(kind!=='materialy'?'<div class="small">Razem</div><div class="big">'+fmt(total)+' '+cfg.u+'</div>':'')+(hc?'<div class="small" style="margin-top:8px">Koszt w okresie</div><div class="big">'+esc(zl(tc))+'</div>':'<p class="note">Wpisz stawki w „Zespół i zasoby”, aby liczyć koszty.</p>')+'</div>':'')+byRole+
+   '<div class="side">'+(kind==='pracownicy'||hc?'<div class="card">'+(kind==='pracownicy'?'<div class="small">Razem</div><div class="big">'+fmt(total)+' '+cfg.u+'</div>':'')+(hc?'<div class="small" style="margin-top:8px">Koszt w okresie</div><div class="big">'+esc(zl(tc))+'</div>':'<p class="note">Wpisz stawki w „Firma i zasoby”, aby liczyć koszty.</p>')+'</div>':'')+byRole+
    '<div class="card"><h3>Raporty</h3><p class="small">Dla wybranego okresu i tej budowy.</p><div class="bar"><button type="button" class="ghost" id="dlR">Raport HTML (druk / PDF)</button><button type="button" class="ghost" id="dlC">Tabela CSV</button></div><div class="note" id="dlN"></div></div></div></div>';
   $('#from').onchange=e=>{ui.from=e.target.value;renderSummary(kind)};$('#to').onchange=e=>{ui.to=e.target.value;renderSummary(kind)};
   $('#dlR').onclick=()=>downloadReport();$('#dlC').onclick=()=>downloadCsv(kind,rows);
@@ -586,7 +613,7 @@ function renderProject(){
 async function setStatus(p,st){const n=clean(p);n.status=st;upsert(S.projects,n);await put('projects',n.id,n).then(()=>toast(st==='aktywna'?'Budowa przywrócona do aktywnych':'Budowa zakończona – znajdziesz ją w „Zakończone”')).catch(()=>{});render()}
 function assignCard(p){
   const sec=(k,t)=>{const a=S[k].slice().sort((x,y)=>String(x.n).localeCompare(String(y.n),'pl'));const ids=p[k+'Ids']||[];
-    return '<details'+(ids.length?'':' open')+'><summary>'+t+' <span class="small">'+(ids.length?ids.length+' przypisanych':'wszyscy z listy')+'</span></summary>'+(a.length?'<div class="checks">'+a.map(x=>'<label class="chk"><input type="checkbox" data-as="'+k+'" value="'+esc(x.id)+'"'+(ids.includes(x.id)?' checked':'')+(canWrite?'':' disabled')+'> '+esc(x.n)+'</label>').join('')+'</div>':'<p class="small">Lista jest pusta – dodaj pozycje w <a href="#zasoby">Zespół i zasoby</a>.</p>')+'</details>'};
+    return '<details'+(ids.length?'':' open')+'><summary>'+t+' <span class="small">'+(ids.length?ids.length+' przypisanych':'wszyscy z listy')+'</span></summary>'+(a.length?'<div class="checks">'+a.map(x=>'<label class="chk"><input type="checkbox" data-as="'+k+'" value="'+esc(x.id)+'"'+(ids.includes(x.id)?' checked':'')+(canWrite?'':' disabled')+'> '+esc(x.n)+'</label>').join('')+'</div>':'<p class="small">Lista jest pusta – dodaj pozycje w <a href="#zasoby">Firma i zasoby</a>.</p>')+'</details>'};
   return '<div class="card"><h3>Przypisane do budowy</h3><p class="small">Zaznaczone pozycje pojawiają się do szybkiego wyboru we wpisie. Bez zaznaczeń widać całą listę firmy.</p>'+sec('staff','Pracownicy')+sec('fleet','Maszyny')+sec('stock','Materiały')+'</div>';
 }
 
@@ -616,12 +643,39 @@ function renderRes(){
   const card=k=>{const c=RES[k];const a=S[k].filter(x=>!q||gnorm(Object.values(x).join(' ')).includes(q)).sort((x,y)=>String(x.n).localeCompare(String(y.n),'pl'));
     const cols=c.f.filter(f=>f[0]!=='n');
     return '<section class="card"><div class="bar" style="justify-content:space-between"><h3>'+c.t+' <span class="small">'+S[k].length+'</span></h3>'+(canWrite?'<button type="button" class="ghost" data-radd="'+k+'">Dodaj '+c.one+'</button>':'')+'</div>'+
-    (a.length?'<ul class="rlist">'+a.map(x=>'<li><button type="button" class="ritem" data-redit="'+k+'" data-id="'+esc(x.id)+'"'+(canWrite?'':' disabled')+'><b>'+esc(x.n)+'</b><span class="small">'+cols.map(f=>x[f[0]]?(f[2]==='dec'?esc(zl(num(x[f[0]])))+(k==='stock'?'/'+esc(x.u||'jedn.'):'/h'):esc(x[f[0]])):'').filter(Boolean).join(' · ')+'</span></button></li>').join('')+'</ul>':'<p class="small">'+(q?'Nic nie znaleziono.':'Lista jest pusta.')+'</p>')+'</section>'};
-  $('#main').innerHTML='<div class="bar" style="justify-content:space-between;align-items:flex-end;margin-bottom:16px"><div><h2>Zespół i zasoby</h2><div class="small">Wspólne listy dla wszystkich budów. We wpisie wystarczy je zaznaczyć, a koszty policzą się ze stawek.</div></div><div style="min-width:240px"><label for="rq">Szukaj</label><input id="rq" type="search" value="'+esc(ui.rq)+'"></div></div><div class="rgrid">'+card('staff')+card('fleet')+card('stock')+'</div>';
+    (a.length?'<ul class="rlist">'+a.map(x=>'<li><button type="button" class="ritem" data-redit="'+k+'" data-id="'+esc(x.id)+'"'+(canWrite?'':' disabled')+'><b>'+esc(x.n)+'</b><span class="small">'+cols.map(f=>x[f[0]]?(f[2]==='dec'?esc(zl(num(x[f[0]])))+(k==='staff'?'/h':'/'+esc(x.u||(k==='fleet'?'h':'jedn.'))):esc(x[f[0]])):'').filter(Boolean).join(' · ')+'</span></button></li>').join('')+'</ul>':'<p class="small">'+(q?'Nic nie znaleziono.':'Lista jest pusta.')+'</p>')+'</section>'};
+  $('#main').innerHTML='<div class="bar" style="justify-content:space-between;align-items:flex-end;margin-bottom:16px"><div><h2>Firma i zasoby</h2><div class="small">Wspólne listy dla wszystkich budów. We wpisie wystarczy je zaznaczyć, a koszty policzą się ze stawek.</div></div><div style="min-width:240px"><label for="rq">Szukaj</label><input id="rq" type="search" value="'+esc(ui.rq)+'"></div></div><div class="rgrid">'+card('staff')+card('fleet')+card('stock')+'</div>';
   $('#rq').oninput=e=>{ui.rq=e.target.value;const pos=e.target.selectionStart;renderRes();const r=$('#rq');r.focus();r.setSelectionRange(pos,pos)};
   document.querySelectorAll('[data-radd]').forEach(b=>b.onclick=()=>resDialog(b.dataset.radd,null));
-  document.querySelectorAll('[data-redit]').forEach(b=>b.onclick=()=>resDialog(b.dataset.redit,S[b.dataset.redit].find(x=>x.id===b.dataset.id)));
+  document.querySelectorAll('[data-redit]').forEach(b=>b.onclick=()=>resView(b.dataset.redit,S[b.dataset.redit].find(x=>x.id===b.dataset.id)));
+  settingsCard();
   backupCard();
+}
+function resView(k,x){
+  if(!x)return;const rows=[];
+  for(const e of S.entries){const pn=S.projects.find(q=>q.id===e.projectId)?.name||'–';
+    if(k==='staff')(e.workers||[]).forEach(w=>{if(w.sid===x.id||(!w.sid&&w.n===x.n)){const h=num(w.c||1)*num(w.h);rows.push([e.date,pn,h,h*wRate(w)])}});
+    if(k==='fleet')(e.machines||[]).forEach(m=>{if(m.mid===x.id||(!m.mid&&m.n===x.n))rows.push([e.date,pn,num(m.h),num(m.h)*mRate(m)])});
+    if(k==='stock')(e.materials||[]).forEach(m=>{if(m.tid===x.id||(!m.tid&&m.n===x.n))rows.push([e.date,pn,num(m.q),num(m.q)*tPrice(m)])});}
+  rows.sort((a,b)=>b[0].localeCompare(a[0]));
+  const u=k==='staff'?'h':(x.u||(k==='fleet'?'h':'jedn.'));
+  const months=[...new Set(rows.map(r=>r[0].slice(0,7)))];const MN=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+  const title={staff:'Godziny pracy na budowach',fleet:'Praca maszyny na budowach',stock:'Zużycie materiału na budowach'}[k];
+  const table=m=>{const a=rows.filter(r=>!m||r[0].startsWith(m));if(!a.length)return '<p class="small">Brak wpisów.</p>';
+    const by=new Map();a.forEach(r=>{const o=by.get(r[1])||[0,0];o[0]+=r[2];o[1]+=r[3];by.set(r[1],o)});const tq=a.reduce((s,r)=>s+r[2],0),tc=a.reduce((s,r)=>s+r[3],0);
+    return '<div class="scroll" style="max-height:46vh;overflow:auto"><table><thead><tr><th>Data</th><th>Budowa</th><th class="n">Ilość</th><th class="n">Koszt</th></tr></thead><tbody>'+a.map(r=>'<tr><td>'+esc(r[0].split('-').reverse().join('.'))+'</td><td>'+esc(r[1])+'</td><td class="n">'+fmt(r[2])+' '+esc(u)+'</td><td class="n">'+(r[3]?esc(zl(r[3])):'–')+'</td></tr>').join('')+'</tbody></table></div>'+
+    '<div class="tot"><span>Razem</span><b>'+fmt(tq)+' '+esc(u)+(tc?' · '+esc(zl(tc)):'')+'</b></div>'+(by.size>1?'<div class="small" style="margin-top:6px">'+[...by].map(([b,o])=>esc(b)+': '+fmt(o[0])+' '+esc(u)).join(' · ')+'</div>':'')};
+  dialog('<h2>'+esc(x.n)+'</h2><div class="small">'+title+'</div><div style="margin:10px 0"><label for="rvM">Okres</label><select id="rvM"><option value="">Wszystko</option>'+months.map(m=>'<option value="'+m+'">'+MN[+m.slice(5)-1]+' '+m.slice(0,4)+'</option>').join('')+'</select></div><div id="rvT">'+table('')+'</div><div class="bar end" style="margin-top:14px">'+(canWrite?'<button value="edit" class="ghost">Edytuj dane</button>':'')+'<button value="ok" class="pri">Zamknij</button></div>',v=>{if(v==='edit')setTimeout(()=>resDialog(k,x),0)});
+  $('#rvM').onchange=e=>{$('#rvT').innerHTML=table(e.target.value)};
+}
+function settingsCard(){
+  const F=SET();const box=document.createElement('section');box.className='card';box.style.marginTop='16px';
+  const fl=(id,l,t)=>'<div><label for="st_'+id+'">'+l+'</label><input id="st_'+id+'"'+(t?' type="'+t+'"':'')+' value="'+esc(F[id]||'')+'"></div>';
+  box.innerHTML='<h3>Ustawienia</h3><p class="small">Dane firmy pojawiają się w raportach jako wykonawca.</p><div class="grid">'+fl('firm','Nazwa firmy')+fl('firmAddr','Adres')+fl('firmNip','NIP')+fl('firmPhone','Telefon','tel')+fl('firmEmail','E-mail','email')+'</div>'+
+   '<div class="checks" style="margin-top:12px"><label class="chk"><input type="checkbox" id="st_autofill"'+(F.autofill?' checked':'')+'> Automatyczne wypełnianie – nowy wpis przejmuje pracowników, maszyny i godziny z poprzedniego</label><label class="chk"><input type="checkbox" id="st_sortAsc"'+(F.sortAsc?' checked':'')+'> Wpisy od najstarszych (sortowanie rosnące)</label></div>'+
+   (canWrite?'<div class="bar"><button type="button" class="pri" id="stSave">Zapisz ustawienia</button></div>':'');
+  $('#main').append(box);
+  if($('#stSave'))$('#stSave').onclick=async()=>{const o={};['firm','firmAddr','firmNip','firmPhone','firmEmail'].forEach(k=>o[k]=$('#st_'+k).value.trim());o.autofill=$('#st_autofill').checked;o.sortAsc=$('#st_sortAsc').checked;S.settings=o;await put('settings','app',o).then(()=>toast('Zapisano ustawienia')).catch(()=>{})};
 }
 function resDialog(k,x){
   const c=RES[k];const it=x?clean(x):{id:uid()};
@@ -729,11 +783,12 @@ async function downloadReport(){
   const parts=[];
   for(const e of es){const ph=e.photoCount?await loadPhotos(e.id):[];const w=e.weather||{};
     const t=(h,rows)=>rows.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>':'<p>–</p>';
-    parts.push('<section><h2>'+esc(longDate(e.date))+' <small>'+esc(e.from||'')+'–'+esc(e.to||'')+' · '+(e.status==='zatwierdzony'?'zatwierdzony'+(e.signedBy?' – '+esc(e.signedBy):''):'szkic')+'</small></h2><p><b>Wpisujący:</b> '+esc(e.author||'–')+' · <b>Pogoda:</b> '+esc([w.cond,w.temp!==''&&w.temp!=null?w.temp+' °C':'',w.prec&&'opady '+w.prec,w.wind&&'wiatr '+w.wind].filter(Boolean).join(', ')||'–')+'</p>'+(()=>{const h=hoursOf(e);const k=SLOTS.filter(x=>h[x]);return k.length?'<h3>Pogoda – YR (met.no)</h3>'+t(['Godz.','Temp. °C','Opis','Opady mm/h','Wiatr m/s','Wilgotność %'],k.map(x=>[x+':00',fmt(num(h[x].temp)),h[x].desc||'',fmt(num(h[x].prec)),fmt(num(h[x].wind))+' '+(h[x].windDir||''),fmt(num(h[x].hum))])):''})()+'<h3>Lista prac</h3>'+(workLines(e).length?'<ul>'+workLines(e).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p>–</p>')+(()=>{const c=costs(e);return c.lab+c.mach+c.mat>0?'<p><b>Koszty dnia:</b> '+esc(zl(c.lab+c.mach+c.mat))+' (robocizna '+esc(zl(c.lab))+', sprzęt '+esc(zl(c.mach))+', materiały '+esc(zl(c.mat))+')</p>':''})()+'<h3>Pracownicy ('+fmt(people(e))+' os., '+fmt(manH(e))+' rbh)</h3>'+t(['Pracownik / firma','Funkcja','Osób','Godz.'],(e.workers||[]).map(x=>[x.n,x.r,x.c||1,x.h]))+'<h3>Sprzęt</h3>'+t(['Maszyna','Nr / operator','Godz.'],(e.machines||[]).map(x=>[x.n,x.id,x.h]))+'<h3>Materiały</h3>'+t(['Materiał','Ilość','Jedn.','Dostawca / WZ'],(e.materials||[]).map(x=>[x.n,x.q,x.u,x.s]))+
+    parts.push('<section><h2>'+esc(longDate(e.date))+' <small>'+esc(e.from||'')+'–'+esc(e.to||'')+' · '+(e.status==='zatwierdzony'?'zatwierdzony'+(e.signedBy?' – '+esc(e.signedBy):''):'szkic')+'</small></h2><p><b>Wpisujący:</b> '+esc(e.author||'–')+' · <b>Pogoda:</b> '+esc([w.cond,w.temp!==''&&w.temp!=null?w.temp+' °C':'',w.prec&&'opady '+w.prec,w.wind&&'wiatr '+w.wind].filter(Boolean).join(', ')||'–')+'</p>'+(()=>{const h=hoursOf(e);const k=SLOTS.filter(x=>h[x]);return k.length?'<h3>Pogoda – YR (met.no)</h3>'+t(['Godz.','Temp. °C','Opis','Opady mm/h','Wiatr m/s','Wilgotność %'],k.map(x=>[x+':00',fmt(num(h[x].temp)),h[x].desc||'',fmt(num(h[x].prec)),fmt(num(h[x].wind))+' '+(h[x].windDir||''),fmt(num(h[x].hum))])):''})()+'<h3>Lista prac</h3>'+(workLines(e).length?'<ul>'+workLines(e).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p>–</p>')+(()=>{const c=costs(e);return c.lab+c.mach+c.mat>0?'<p><b>Koszt dnia razem:</b> pracownicy '+esc(zl(c.lab))+' + maszyny '+esc(zl(c.mach))+' + materiały '+esc(zl(c.mat))+' = <b>'+esc(zl(c.lab+c.mach+c.mat))+'</b></p>':''})()+'<h3>Pracownicy ('+fmt(people(e))+' os., '+fmt(manH(e))+' rbh)</h3>'+t(['Pracownik','Funkcja','Osób','Godz.','Koszt'],(e.workers||[]).map(x=>[x.n,x.r,x.c||1,x.h,num(x.c||1)*num(x.h)*wRate(x)?zl(num(x.c||1)*num(x.h)*wRate(x)):'–']))+'<h3>Maszyny</h3>'+t(['Maszyna','Nr / operator','Ilość','Koszt'],(e.machines||[]).map(x=>[x.n,x.id,fmt(num(x.h))+' '+mUnit(x),num(x.h)*mRate(x)?zl(num(x.h)*mRate(x)):'–']))+'<h3>Materiały</h3>'+t(['Materiał','Ilość','Cena jedn.','Koszt','Dostawca / WZ'],(e.materials||[]).map(x=>[x.n,fmt(num(x.q))+' '+(x.u||''),tPrice(x)?zl(tPrice(x)):'–',num(x.q)*tPrice(x)?zl(num(x.q)*tPrice(x)):'–',x.s]))+
     [['Odbiory i kontrole',e.inspections],['Problemy i przestoje',e.issues],['Uwagi i polecenia',e.notes]].filter(x=>x[1]).map(([h,v])=>'<h3>'+h+'</h3><p class="t">'+esc(v)+'</p>').join('')+
     ((e.voice||[]).length?'<h3>Notatki głosowe</h3>'+e.voice.map(v=>'<p class="t"><b>'+esc(v.at||'')+'</b> '+esc(v.text)+'</p>').join(''):'')+
     (ph.length?'<h3>Zdjęcia</h3><div class="ph">'+ph.map(x=>'<figure><img src="'+esc(safeImg(x.data))+'"><figcaption>'+esc(x.caption||'')+'</figcaption></figure>').join('')+'</div>':'')+'</section>')}
-  const head=[['Budowa',p.name],['Adres',p.address],['Inwestor',[p.investor,p.invPhone,p.invEmail].filter(Boolean).join(', ')],['Wykonawca',p.contractor],['Kierownik budowy',[p.manager,p.manPhone,p.manEmail].filter(Boolean).join(', ')],['Inspektor nadzoru',p.inspector],['Pozwolenie na budowę',p.permit],['Nr dziennika',p.diaryNo]].filter(x=>x[1]);
+  const F=SET();const firm=[F.firm,F.firmAddr,F.firmNip&&('NIP '+F.firmNip),F.firmPhone,F.firmEmail].filter(Boolean).join(', ');
+  const head=[['Wykonawca (firma)',firm],['Budowa',p.name],['Adres',p.address],['Inwestor',[p.investor,p.invPhone,p.invEmail].filter(Boolean).join(', ')],['Wykonawca',p.contractor],['Kierownik budowy',[p.manager,p.manPhone,p.manEmail].filter(Boolean).join(', ')],['Inspektor nadzoru',p.inspector],['Pozwolenie na budowę',p.permit],['Nr dziennika',p.diaryNo]].filter(x=>x[1]);
   const html='<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>Dziennik budowy – '+esc(p.name)+'</title><style>body{font:14px/1.5 Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#111}h1{border-bottom:6px solid #ffc400;padding-bottom:6px}section{page-break-inside:avoid;border-top:2px solid #111;margin-top:28px;padding-top:8px}h2 small{font-weight:normal;font-size:14px;color:#555}h3{margin:14px 0 4px;font-size:15px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left}th{background:#f2f2f2}.t{white-space:pre-wrap;margin:0}.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ph img{width:100%}figure{margin:0}figcaption{font-size:12px;color:#555}dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 16px}dt{font-weight:bold}</style></head><body><h1>Dziennik budowy</h1><dl>'+head.map(([a,b])=>'<dt>'+a+'</dt><dd style="margin:0">'+esc(b)+'</dd>').join('')+'<dt>Okres</dt><dd style="margin:0">'+(es.length?esc(longDate(es[0].date))+' – '+esc(longDate(es[es.length-1].date)):'brak wpisów')+'</dd><dt>Liczba wpisów</dt><dd style="margin:0">'+es.length+'</dd></dl>'+parts.join('')+'</body></html>';
   if(n)n.textContent='';
   await save('dziennik-budowy-'+(p.name||'budowa').toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/gi,'-')+'.html',html);
@@ -773,6 +828,7 @@ async function connect(){
   const ready=()=>{if(got.p&&got.e&&mode!=='db'){clearTimeout(timer);mode='db';finishBoot()}};
   db.collection('projects').onSnapshot(s=>{S.projects=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)got.p=true;if(mode==='db')refresh();else ready()},e=>{clearTimeout(timer);if(mode==='loading'){mode='local';loadLocal();finishBoot()}});
   db.collection('weather').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.projectId&&x.date)o[x.projectId+'_'+x.date]=x});S.weather=o;if(mode==='db'){if(ui.edit&&$('#wxBox'))$('#wxBox').innerHTML=hoursTable(hoursOf(ui.edit),coordNote());else if(!ui.edit)refresh()}},()=>{});
+  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='app');S.settings=d?d.data():{}},()=>{});
   for(const k of ['staff','fleet','stock'])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));if(mode==='db'){if(ui.edit){for(const kk in PK){const pk=$('#pk-'+kk);if(pk)pk.outerHTML=pickHtml(kk)}}else refresh()}},()=>{});
   db.collection('entries').onSnapshot(s=>{S.entries=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)got.e=true;if(mode==='db')refresh();else ready()},e=>{});
 }
@@ -785,13 +841,13 @@ const IDB={db:null,bad:false,
   get(k){return new Promise((res,rej)=>{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
   set(k,v){return new Promise((res,rej)=>{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}};
 let saveQ=null;
-function stateObj(){return{projects:S.projects,entries:S.entries,photos:photoCache,staff:S.staff,fleet:S.fleet,stock:S.stock,weather:S.weather,savedAt:Date.now()}}
+function stateObj(){return{projects:S.projects,entries:S.entries,photos:photoCache,staff:S.staff,fleet:S.fleet,stock:S.stock,weather:S.weather,settings:S.settings,savedAt:Date.now()}}
 function saveLocal(){
   if(mode==='loading')return; // nigdy nie nadpisuj danych przed ich wczytaniem
   if(IDB.bad||!IDB.db){try{localStorage.setItem(LS,JSON.stringify(stateObj()))}catch(e){toast('Pamięć pełna – usuń część zdjęć')}return}
   if(saveQ)return;saveQ=Promise.resolve().then(()=>{saveQ=null;return IDB.set('state',clean(stateObj()))}).catch(()=>toast('Nie udało się zapisać danych w telefonie'));
 }
-function loadLocal(){const d=window.__IDB;if(d){S.projects=d.projects||[];S.entries=d.entries||[];photoCache=d.photos||{};S.staff=d.staff||[];S.fleet=d.fleet||[];S.stock=d.stock||[];S.weather=d.weather||{}}if(window.__fromLS){window.__fromLS=false;setTimeout(saveLocal,0)}}
+function loadLocal(){const d=window.__IDB;if(d){S.projects=d.projects||[];S.entries=d.entries||[];photoCache=d.photos||{};S.staff=d.staff||[];S.fleet=d.fleet||[];S.stock=d.stock||[];S.weather=d.weather||{};S.settings=d.settings||{}}if(window.__fromLS){window.__fromLS=false;setTimeout(saveLocal,0)}}
 
 /* --- pogoda: YR (api.met.no) na bieżąco, zaległe godziny z Open-Meteo --- */
 const SYM={clearsky:'Bezchmurnie',fair:'Niewielkie zachmurzenie',partlycloudy:'Częściowe zachmurzenie',cloudy:'Pochmurno',fog:'Mgła',lightrain:'Słaby deszcz',rain:'Deszcz',heavyrain:'Ulewa',lightrainshowers:'Przelotny słaby deszcz',rainshowers:'Przelotny deszcz',heavyrainshowers:'Przelotna ulewa',lightsleet:'Słaby deszcz ze śniegiem',sleet:'Deszcz ze śniegiem',heavysleet:'Silny deszcz ze śniegiem',lightsleetshowers:'Przelotny deszcz ze śniegiem',sleetshowers:'Przelotny deszcz ze śniegiem',heavysleetshowers:'Przelotny deszcz ze śniegiem',lightsnow:'Słaby śnieg',snow:'Śnieg',heavysnow:'Intensywny śnieg',lightsnowshowers:'Przelotny słaby śnieg',snowshowers:'Przelotny śnieg',heavysnowshowers:'Przelotny intensywny śnieg'};
