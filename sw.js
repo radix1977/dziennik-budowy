@@ -1,4 +1,4 @@
-const C='dziennik-caf193c4ba';
+const C='dziennik-face8dbc55';
 const SHELL=['./','index.html','manifest.webmanifest','geo-pl.json','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('dziennik-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
